@@ -157,3 +157,9 @@ Follow the [Render release guide](docs/DEPLOYMENT.md#phase-5-on-render) for auth
 Set YOUTUBE_API_KEY in the API service environment and restart FastAPI. Sign in as a viewer or higher, choose **Discover → YouTube**, enter public keywords and select **Search videos**. Follow a channel name to see the creator. A channel may appear more than once. Local discovery stays the default. YouTube discovery works without seeded data, Celery or AI keys.
 
 Only explicitly submitted YouTube keywords go to Google's YouTube Data API. Avoid entering confidential briefs. CreatorLens keeps results in the active view and stores only quota counters for this feature. See [YouTube terms](https://www.youtube.com/t/terms), [Google privacy](https://policies.google.com/privacy) and [deployment controls](docs/DEPLOYMENT.md#youtube-discovery).
+
+### YouTube result cards
+
+Select a thumbnail or title to open the original video, or the channel name to visit its creator. Eligible videos offer **Preview**. Select it to load the official player, then press play. Close or Escape returns to the card. If playback is restricted, use **Watch on YouTube**. The public statistics shown belong to YouTube and can change. Missing counts remain blank and subscriber counts are approximate.
+
+Images load directly from Google servers as cards come into view. Preview connects to YouTube's privacy-enhanced player and sends the dashboard origin. These requests disclose network information to the media provider. See the [Google privacy policy](https://policies.google.com/privacy). No new credentials are required.

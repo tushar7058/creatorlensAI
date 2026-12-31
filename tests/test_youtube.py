@@ -69,7 +69,8 @@ def test_outage(client):
 @pytest.mark.skipif(
     __import__("os").getenv("RUN_INGESTION") != "1", reason="local Redis"
 )
-def test_last_slot():
+@pytest.mark.parametrize("cost", [1, 2])
+def test_last_slot(cost):
     import asyncio
     from datetime import datetime
 
@@ -82,7 +83,7 @@ def test_last_slot():
             prefix = uuid4().hex
 
             async def claim(time):
-                await reserve(cache, 1, datetime.fromisoformat(time), prefix)
+                await reserve(cache, cost, datetime.fromisoformat(time), prefix, cost)
 
             outcomes = await asyncio.gather(
                 *(claim("2026-07-01T06:59:59Z") for _ in range(2)),
@@ -178,7 +179,7 @@ def test_isolation(client, monkeypatch, caplog):
     assert (
         response.status_code == 200 and response.headers["cache-control"] == "no-store"
     )
-    req = send.await_args.args[0]
+    req = send.await_args_list[0].args[0]
     assert req.url.params["q"] == BODY["query"]
     assert req.headers["x-goog-api-key"] == "synthetic-key"
     assert "synthetic-key" not in str(req.url)
@@ -186,4 +187,94 @@ def test_isolation(client, monkeypatch, caplog):
         assert value not in caplog.text + response.text
     db.assert_not_called()
     ai.assert_not_called()
-    assert [c[0] for c in app.state.cache.mock_calls] == ["get", "eval"]
+    assert [c[0] for c in app.state.cache.mock_calls] == ["get", "eval", "eval"]
+
+
+def test_card_contract():
+    from creatorlens.api.youtube import Match
+
+    raw = item()
+    raw["snippet"]["thumbnails"] = {
+        "high": {"url": "https://i.ytimg.com.bad.test/x"},
+        "medium": {"url": "https://i.ytimg.com/x"},
+    }
+    m = Match.model_validate(raw)
+    v = m.video()
+    assert v.thumbnail_url == "https://i.ytimg.com/x"
+    assert v.embeddable is None and v.like_count is None
+    channel = {
+        "statistics": {"hiddenSubscriberCount": True, "subscriberCount": "12"},
+        "snippet": {"thumbnails": {"default": {"url": "https://yt3.ggpht.com/y"}}},
+    }
+    video = {
+        "statistics": {"viewCount": "9007199254740993", "likeCount": "0"},
+        "contentDetails": {"duration": "PT1H2M3S"},
+        "status": {"embeddable": False},
+    }
+    v = m.video(video, channel)
+    assert (v.view_count, v.like_count, v.duration_seconds) == (
+        "9007199254740993",
+        "0",
+        3723,
+    )
+    assert v.embeddable is False and v.subscriber_count is None
+    assert v.channel_avatar_url == "https://yt3.ggpht.com/y"
+    channel["statistics"]["hiddenSubscriberCount"] = False
+    v = Match.model_validate(item("12345678901")).video(
+        {"statistics": {"viewCount": "-1"}, "contentDetails": {"duration": "PT0S"}},
+        channel,
+    )
+    assert (
+        v.subscriber_count == "12"
+        and v.duration_seconds is None
+        and v.view_count is None
+    )
+
+
+def test_detail_budget():
+    import asyncio
+
+    from creatorlens.api.youtube import detail_budget
+
+    cache = AsyncMock()
+    assert not asyncio.run(detail_budget(cache, 0))
+    cache.eval.assert_not_called()
+    cache.eval.side_effect = OSError()
+    assert not asyncio.run(detail_budget(cache, 160))
+    assert cache.eval.await_args.args[-1] == 2
+
+
+def test_batches(client, monkeypatch):
+    import asyncio
+
+    paths = []
+    cancelled = []
+
+    async def send(self, request):
+        paths.append(request.url.path)
+        if request.url.path.endswith("search"):
+            return httpx.Response(200, json={"items": [item(), item("12345678901")]})
+        assert "q" not in request.url.params
+        if request.url.path.endswith("channels"):
+            assert "," not in request.url.params["id"]
+            try:
+                await asyncio.sleep(10)
+            finally:
+                cancelled.append(True)
+        return httpx.Response(
+            200,
+            json={
+                "items": [
+                    {"id": "12345678901", "statistics": {"viewCount": "7"}},
+                    {"id": "bogus", "statistics": {"viewCount": "3"}},
+                ]
+            },
+        )
+
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", send)
+    rows = client.post(PATH, json=BODY).json()["items"]
+    assert [v["view_count"] for v in rows] == [None, "7"]
+    assert len(paths) == 3 and cancelled
+    app.state.settings.youtube_daily_detail_limit = 0
+    assert len(client.post(PATH, json=BODY).json()["items"]) == 2
+    assert len(paths) == 4

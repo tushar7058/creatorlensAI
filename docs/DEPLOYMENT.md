@@ -113,3 +113,15 @@ Set YOUTUBE_DAILY_SEARCH_LIMIT to a positive integer within the project's remain
 ### Phase 6 verification record
 
 Local verification passed 59 Python tests, eight browser tests, static checks and the production build. One approved viewer search for “Python tutorial” returned HTTP 200 and ten videos. All video and channel links matched the returned IDs. Direct HEAD checks for the first video and channel were inconclusive. Confirm destination navigation in a browser before release. Render deployment, hosted quotas and hosted privacy configuration remain unverified.
+
+### Phase 7 media and quota
+
+The Render web service uses YOUTUBE_DAILY_DETAIL_LIMIT (default 160 attempted detail requests, zero disables batches). Each nonempty search can reserve two requests, one each for videos and channels. The shared detail counter resets at Pacific midnight independently of the search budget. Failed attempts still count. Check actual Google project headroom before release. Missing detail budget or an unavailable detail service leaves the base search intact.
+
+Deploy the additive API before the UI. Preserve the dashboard CSP for images on i.ytimg.com, yt3.ggpht.com and yt3.googleusercontent.com and frames on www.youtube-nocookie.com. Keep site-wide no-referrer and the iframe's strict-origin-when-cross-origin override. Confirm media privacy disclosures, attribution and player behavior on the deployed HTTPS origin. After building, run `TEST_BUILT=1 npm --prefix apps/web test` to test FastAPI headers with intercepted requests. For rollback set the detail limit to zero, restart web and restore the prior dashboard and security headers together. No migration is needed.
+
+### Phase 7 verification record
+
+Locked installs, Ruff, mypy, frontend lint and build, isolated Python tests and 13 built-dashboard browser tests passed locally. Two authorized local searches were used. The first smoke script stopped because its Close selector matched hidden dialogs. The repeat targeted the active dialog. Multiple eligible cards now have regression coverage.
+
+The repeat returned ten matches with thumbnails, avatars, public views and embed eligibility. All twenty images loaded and all ten video and channel URL pairs matched their returned IDs. Chrome reported ERR_CONNECTION_RESET on direct navigation and received no successful player response. Intercepted tests confirm iframe creation, origin referrer and teardown. Keep release verification open until actual playback and destination navigation succeed on an approved network. Render has not been deployed or verified.

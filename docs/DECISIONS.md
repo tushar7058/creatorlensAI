@@ -100,3 +100,7 @@ Use explicit destination grants and separate query consent. Version pipeline wor
 ## YouTube discovery
 
 A separate session-only keyword form protects local campaign briefs and preserves YouTube search order, repeated channels and attribution. Public metadata access grants no AI processing rights. Do not persist results, join them into local rankings or enqueue enrichment. Reserve quota before dispatch even if the user navigates away. Use the [official icon](https://developers.google.com/static/site-assets/logo-youtube.svg) unmodified and linked to YouTube.
+
+## YouTube cards
+
+Join the two optional batches by exact IDs while preserving search order and repeated creators. Reserve both requests atomically and retain partial data on timeout. This keeps latency and quota use independent of card count. Use direct original imagery, explicit preview activation, a privacy-enhanced iframe and external links. The player alone receives the dashboard origin. Keep synthetic rankings, AI and persistent storage separate.

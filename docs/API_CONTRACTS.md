@@ -150,3 +150,7 @@ Verified accounts start as viewers with discovery access. Operators can also man
 GET /api/v1/session/options includes youtube, a boolean indicating key configuration only. POST /api/v1/discovery/youtube requires a current dashboard session, Origin and X-Dashboard header even locally. Demo keys alone are rejected. Send only {"query":"Python tutorial"} with 1–200 trimmed characters within 4096 bytes. A successful no-store response includes source "youtube", observed_at and items in provider order. Each item has video_id, title, channel_id, channel_title, published_at, video_url and channel_url. Timestamps include a time zone. An empty list indicates no matches.
 
 Standard errors include request IDs. Expect 401/403 for access, 413 for size, 422 for invalid input, 429 RATE_LIMITED or YOUTUBE_QUOTA_EXCEEDED, 502 YOUTUBE_UNAVAILABLE for invalid upstream responses or rejected keys, 503 YOUTUBE_DISABLED or DEPENDENCY_UNAVAILABLE and 504 YOUTUBE_TIMEOUT. No automatic retries.
+
+### Optional YouTube result fields
+
+POST /api/v1/discovery/youtube keeps the existing request and required response fields. Items may include thumbnail_url and channel_avatar_url (validated HTTPS), duration_seconds (positive integer), view_count, like_count and subscriber_count (unsigned decimal strings), and embeddable (boolean). Treat absent and null as unknown. Preserve "0" and display channel subscriber counts as approximate. Only explicit true enables preview. Missing, delayed or invalid detail rows leave base matches in provider order. No client detail calls are required.

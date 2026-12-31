@@ -186,6 +186,6 @@ if (WEB / "index.html").is_file():
             WEB / "index.html",
             headers={
                 "Cache-Control": "no-store",
-                "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+                "Content-Security-Policy": "default-src 'self'; img-src 'self' https://i.ytimg.com https://yt3.ggpht.com https://yt3.googleusercontent.com; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; base-uri 'none'",
             },
         )

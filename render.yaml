@@ -48,6 +48,8 @@ services:
       - key: MAIL_API_KEY
         sync: false
       # Set optional YOUTUBE_API_KEY manually as a Render web secret.
+      - key: YOUTUBE_DAILY_DETAIL_LIMIT
+        value: "160"
       - key: YOUTUBE_DAILY_SEARCH_LIMIT
         value: "80"
       - key: MAIL_FROM
