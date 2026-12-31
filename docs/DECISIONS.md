@@ -47,3 +47,19 @@ Retry after five seconds with at most three claims. Completion closes the outbox
 in the same transaction as content changes. A changed corpus fails closed.
 The isolated suite exercises replay, lease expiry, duplicate delivery, conflicts
 and a real worker. Broker outage duration, capacity and hosted CI remain unverified.
+
+## ADR-012 · 2026-12-31 · Offline evidence enrichment
+Use one durable work item for extraction and optional embedding per immutable
+version, policy fingerprint and pipeline. This preserves the Phase 1 outbox
+constraint and allows multiple ingestion jobs to share one result. A transient
+embedding failure can repeat extraction. Three claims, eight reservations and
+one persisted repair bound retries. Fixture token usage is unavailable.
+The database records elapsed processing time and the immutable version carries
+the canonical input hash. Live adapters and external transmission remain disabled.
+
+Use a controlled fixture vocabulary and Unicode code-point offsets into text_content.
+Source URIs come from the database. Unverified formats stay unknown. Profile builds
+serialize on the creator, reread eligible work and preserve version-scoped citations.
+Consumers must use current_profile rather than historical rows. Revocation blocks
+future use but cannot recall already transmitted input. Fixture vectors use pgvector
+with a fixed 64-dimensional space. Changing dimension requires a new migration.

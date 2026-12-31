@@ -78,9 +78,18 @@ Both routes require X-API-Key matching ADMIN_API_KEY (minimum 32 characters).
 Missing configuration disables access. POST accepts up to 4096 bytes and a
 1–128 character printable ASCII Idempotency-Key without spaces. Only the registered
 fixture/demo/incremental body above is supported. Both responses include source
-"fixture", status_url, counters and nullable error_code. No enrichment runs yet.
+"fixture", status_url, counters and nullable error_code.
 Errors include UNAUTHORIZED (401), JOB_NOT_FOUND (404), IDEMPOTENCY_CONFLICT (409),
 REQUEST_TOO_LARGE (413), INVALID_REQUEST (422), INVALID_FIXTURE or
 DEPENDENCY_UNAVAILABLE (503). Job failures include CORPUS_CHANGED, INGEST_FAILED,
 ATTEMPTS_EXHAUSTED and DELIVERY_EXHAUSTED. Inspect dependencies and manifest
 before submitting a new key for a terminal failure.
+
+## Phase 2 enrichment
+The authenticated ingestion responses include an additive enrichment field. It is
+null before work is linked and for historical jobs. Otherwise it contains mode
+(fixture), pending (including running and reserved), succeeded, skipped and failed.
+The original ingestion status can be succeeded while work remains pending.
+counters.enrichment_failed mirrors failed independently of ingestion counters.
+Analysis-only successes may lack vectors. Skipped includes denied and obsolete work.
+Job progress describes historical processing and never grants evidence access.

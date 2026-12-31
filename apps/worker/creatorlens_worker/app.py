@@ -4,8 +4,10 @@ from uuid import UUID
 
 from celery import Celery  # type: ignore[import-untyped]
 from creatorlens_core.config import Settings
+from creatorlens_db.enrichment import process_work, reserve_work
 from creatorlens_db.ingest import load_demo
 from creatorlens_db.jobs import process, reserve
+from creatorlens_intelligence import provider
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 settings = Settings()
@@ -41,6 +43,26 @@ def execute(job_id: str) -> None:
 app.task(name="creatorlens.ingest")(execute)
 
 
+async def enrich(key: UUID) -> None:
+    engine = create_async_engine(str(settings.database_url), hide_parameters=True)
+    try:
+        await process_work(
+            async_sessionmaker(engine), key, provider(settings.model_mode)
+        )
+    finally:
+        await engine.dispose()
+
+
+def execute_enrichment(key: str) -> None:
+    try:
+        asyncio.run(enrich(UUID(key)))
+    except Exception:  # noqa: BLE001 - redact provider errors
+        log.error("enrichment interrupted work_id=%s", key)
+
+
+app.task(name="creatorlens.enrich")(execute_enrichment)
+
+
 async def dispatch() -> None:
     engine = create_async_engine(str(settings.database_url), hide_parameters=True)
     sessions = async_sessionmaker(engine)
@@ -49,10 +71,14 @@ async def dispatch() -> None:
             try:
                 async with sessions.begin() as db:
                     job = await reserve(db)
+                    task = "creatorlens.ingest"
+                    if not job:
+                        job = await reserve_work(db)
+                        task = "creatorlens.enrich"
                 if job:
                     await asyncio.to_thread(
                         app.send_task,
-                        "creatorlens.ingest",
+                        task,
                         args=[str(job)],
                         retry=False,
                     )

@@ -52,6 +52,19 @@ def test_delivery(monkeypatch):
                 time.sleep(0.25)
             assert status["status"] == "succeeded", status
             assert status["counters"]["seen"] == 60
+            for _ in range(120):
+                status = client.get(job["status_url"]).json()
+                if status["enrichment"]["pending"] == 0:
+                    break
+                time.sleep(0.25)
+            assert status["enrichment"] == {
+                "mode": "fixture",
+                "succeeded": 55,
+                "skipped": 5,
+                "failed": 0,
+                "pending": 0,
+            }
+            assert status["counters"]["enrichment_failed"] == 0
         finally:
             for child in children:
                 child.terminate()

@@ -91,7 +91,16 @@ class Submission(BaseModel):
     mode: Literal["incremental"]
 
 
+class Enrichment(BaseModel):
+    mode: Literal["fixture"] = "fixture"
+    pending: int
+    failed: int
+    skipped: int
+    succeeded: int
+
+
 class Status(BaseModel):
+    enrichment: Enrichment | None = None
     job_id: UUID
     status: Literal[
         "queued", "running", "retry_wait", "partial_success", "failed", "succeeded"
@@ -108,7 +117,15 @@ async def lookup(request: Request, job_id: UUID) -> Status:
             (
                 await db.execute(
                     text(
-                        "SELECT status,counters,error_code FROM ingestion_jobs WHERE id=:id"
+                        """SELECT j.status,j.counters,j.error_code,
+                        (SELECT jsonb_build_object(
+                         'pending',count(*) FILTER(WHERE w.state IN ('pending','reserved','running')),
+                         'failed',count(*) FILTER(WHERE w.state='failed'),
+                         'skipped',count(*) FILTER(WHERE w.state='skipped'),
+                         'succeeded',count(*) FILTER(WHERE w.state='succeeded'))
+                         FROM enrichment_links l JOIN enrichment_work w ON w.id=l.work_id
+                         WHERE l.job_id=j.id HAVING count(*)>0) enrichment
+                        FROM ingestion_jobs j WHERE j.id=:id"""
                     ),
                     {"id": job_id},
                 )
@@ -118,7 +135,10 @@ async def lookup(request: Request, job_id: UUID) -> Status:
         )
     if not row:
         raise Problem(404, "JOB_NOT_FOUND")
-    return Status(job_id=job_id, status_url=f"/api/v1/ingestions/{job_id}", **row)
+    result = Status(job_id=job_id, status_url=f"/api/v1/ingestions/{job_id}", **row)
+    if result.enrichment:
+        result.counters.enrichment_failed = result.enrichment.failed
+    return result
 
 
 @router.post("", status_code=202)

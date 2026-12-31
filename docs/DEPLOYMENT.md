@@ -44,3 +44,22 @@ First run locally. Obtain explicit approval for project/budget before provisioni
 
 ## Rollback and cleanup
 Retain previous image revision; use backward-compatible migrations. Back up database before destructive changes; do not roll back data blindly. Stop worker/dispatcher and delete demo resources only with owner confirmation. Rotate leaked keys immediately.
+
+## Enrichment rollout and recovery
+Pause submissions and stop old workers and dispatcher before upgrading. Back up
+PostgreSQL. Run locked workspace sync and Alembic upgrade head, verify revision
+002, then start the API, bounded Celery workers and dispatcher as in README.
+Use a dedicated trusted Redis broker. Run backfill after the upgrade and after
+policy changes. Repeating backfill reuses matching completed work. The fixture
+backfill is sized for the demo corpus and runs in a single transaction.
+
+Monitor enrichment_work by state, due, error_code and pipeline. Expired 60-second
+reservations and 90-second leases are reclaimed by the dispatcher. Check Redis,
+worker availability and DB connectivity if overdue work accumulates. Inspect
+EXHAUSTED and ENRICHMENT_FAILED without logging input. Fix the cause before
+reprocessing. Terminal failures retain their attempt budget across replays.
+A new pipeline revision requires a deliberate model/schema version change and
+backfill. STALE_OR_DENIED requires checking the current version and permissions.
+For rollback, stop submissions and dispatch, drain workers, then restore the prior
+application with additive tables intact. Downgrade to 001 only in disposable
+databases. This removes derived data and leaves the shared vector extension installed.

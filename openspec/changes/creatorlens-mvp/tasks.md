@@ -16,10 +16,10 @@ Start today with phases 0–1. Aim for a 3-day focused POC, but prioritize verif
 - [x] Verify identical replay, changed record, conflict and duplicate processing.
 
 ## Phase 2 — AI intelligence (3–5 hours)
-- [ ] Define extraction schema/provider interface and fixture provider.
-- [ ] Implement evidence validation and bounded retry.
-- [ ] Build policy-gated embedding and creator profile aggregation.
-- [ ] Verify stale versions, denied input and malformed outputs.
+- [x] Define extraction schema/provider interface and fixture provider.
+- [x] Implement evidence validation and bounded retry.
+- [x] Build policy-gated embedding and creator profile aggregation.
+- [x] Verify stale versions, denied input and malformed outputs.
 - [ ] Optional: configure live extraction/embedding provider and one authorized original multimedia sample.
 
 ## Phase 3 — discovery (3–5 hours)

@@ -46,3 +46,23 @@ def test_jobs(monkeypatch):
         assert conflict.status_code == 409
         assert conflict.json()["error"]["code"] == "IDEMPOTENCY_CONFLICT"
         assert c.get(f"{path}/{uuid4()}").status_code == 404
+
+
+@pytest.mark.skipif(os.getenv("RUN_INGESTION") != "1", reason="isolated db")
+def test_legacy_status(monkeypatch):
+    from sqlalchemy import text
+
+    secret = uuid4().hex
+    monkeypatch.setenv("ADMIN_API_KEY", secret)
+    with TestClient(app, headers={"X-API-Key": secret}) as client:
+
+        async def seed():
+            async with app.state.sessions.begin() as db:
+                return await db.scalar(
+                    text("""INSERT INTO ingestion_jobs(idempotency_key,request_hash,corpus_hash,status)
+                VALUES(:k,'x','x','succeeded') RETURNING id"""),
+                    {"k": uuid4().hex},
+                )
+
+        job = client.portal.call(seed)
+        assert client.get(f"/api/v1/ingestions/{job}").json()["enrichment"] is None

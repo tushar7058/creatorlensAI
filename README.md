@@ -39,9 +39,34 @@ uv run --no-sync python -m creatorlens.cli seed --dataset fixtures/demo
 
 Use GET /api/v1/ingestions/{job_id} with the same API key. A fresh seed job
 on unchanged data should report 60 unchanged items. See [API contracts](docs/API_CONTRACTS.md)
-and [isolated tests](docs/TESTING_EVALUATION.md). Enrichment and search are future phases.
+and [isolated tests](docs/TESTING_EVALUATION.md). Search is planned for Phase 3.
 
 See the [product specification](docs/PRODUCT_SPEC.md), [architecture](docs/ARCHITECTURE.md) and [implementation checklist](openspec/changes/creatorlens-mvp/tasks.md).
+
+## Offline evidence enrichment
+
+Run migrations before starting the API, dispatcher or worker. Revision 002 requires
+PostgreSQL with pgvector available and permission to enable the extension.
+Restart all three processes after upgrading. New fixture jobs automatically schedule
+enrichment. To process existing articles without another import, run from the root
+
+```bash
+uv run --no-sync python -m creatorlens_db.enrichment
+```
+
+This queues missing work and refreshes eligible profiles. Leave the dispatcher and
+worker running. Check a new job's authenticated status or inspect aggregate counts
+for standalone backfill using
+
+```bash
+docker compose exec postgres psql -U creatorlens -c 'SELECT state, count(*) FROM enrichment_work GROUP BY state'
+```
+
+On an unchanged demo database the expected final counts are 55 succeeded and
+5 skipped. Discovery and disclosure rules further restrict which articles produce
+vectors. The fixture uses a fixed topic vocabulary and 64 token-hash buckets.
+It demonstrates evidence handling and does not measure semantic search quality.
+See [recovery and rollback](docs/DEPLOYMENT.md).
 
 ## Target MVP
 

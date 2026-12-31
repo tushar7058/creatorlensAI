@@ -11,6 +11,7 @@ members = [
     "creatorlens-api",
     "creatorlens-core",
     "creatorlens-db",
+    "creatorlens-intelligence",
     "creatorlens-worker",
 ]
 
@@ -341,6 +342,7 @@ dependencies = [
     { name = "alembic" },
     { name = "asyncpg" },
     { name = "creatorlens-core" },
+    { name = "creatorlens-intelligence" },
     { name = "pydantic" },
     { name = "sqlalchemy", extra = ["asyncio"] },
 ]
@@ -350,9 +352,21 @@ requires-dist = [
     { name = "alembic", specifier = ">=1.15" },
     { name = "asyncpg", specifier = ">=0.30" },
     { name = "creatorlens-core", editable = "packages/core" },
+    { name = "creatorlens-intelligence", editable = "packages/intelligence" },
     { name = "pydantic", specifier = ">=2.10" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2" },
 ]
+
+[[package]]
+name = "creatorlens-intelligence"
+version = "0.1.0"
+source = { editable = "packages/intelligence" }
+dependencies = [
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pydantic", specifier = ">=2.10" }]
 
 [[package]]
 name = "creatorlens-worker"
@@ -362,6 +376,7 @@ dependencies = [
     { name = "celery", extra = ["redis"] },
     { name = "creatorlens-core" },
     { name = "creatorlens-db" },
+    { name = "creatorlens-intelligence" },
     { name = "sqlalchemy", extra = ["asyncio"] },
 ]
 
@@ -370,6 +385,7 @@ requires-dist = [
     { name = "celery", extras = ["redis"], specifier = ">=5.5" },
     { name = "creatorlens-core", editable = "packages/core" },
     { name = "creatorlens-db", editable = "packages/database" },
+    { name = "creatorlens-intelligence", editable = "packages/intelligence" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2" },
 ]
 

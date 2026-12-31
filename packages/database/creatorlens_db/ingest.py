@@ -17,6 +17,7 @@ from pydantic import (
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from .enrichment import schedule
 from .repository import authorized
 
 Key = Annotated[str, Field(pattern=r"^[a-zA-Z0-9_-]{1,80}$")]
@@ -190,6 +191,7 @@ async def store(db: AsyncSession, a: Article, creator: UUID, source: UUID) -> st
 async def ingest(db: AsyncSession, batch: Manifest, job: UUID) -> Counts:
     sources = await register(db, batch)
     counts = Counts(seen=len(batch.content))
+    accepted: list[UUID] = []
     parsed: list[Article | None] = []
     for raw in batch.content:
         try:
@@ -211,6 +213,13 @@ async def ingest(db: AsyncSession, batch: Manifest, job: UUID) -> Counts:
             else:
                 reason = await store(db, article, *sources[key])
                 if reason in ("inserted", "updated", "unchanged"):
+                    item = await db.scalar(
+                        text(
+                            "SELECT id FROM content_items WHERE source_id=:s AND external_content_id=:k"
+                        ),
+                        {"s": sources[key][1], "k": article.external_content_id},
+                    )
+                    accepted.append(item)
                     setattr(counts, reason, getattr(counts, reason) + 1)
                     continue
         counts.rejected += 1
@@ -220,4 +229,5 @@ async def ingest(db: AsyncSession, batch: Manifest, job: UUID) -> Counts:
             ),
             {"job": job, "key": str(index), "reason": reason},
         )
+    await schedule(db, job, accepted)
     return counts

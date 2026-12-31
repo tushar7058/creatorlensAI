@@ -10,7 +10,8 @@ module-name = "creatorlens_db"
 name = "creatorlens-db"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["creatorlens-core","sqlalchemy[asyncio]>=2","asyncpg>=0.30","alembic>=1.15","pydantic>=2.10"]
+dependencies = ["creatorlens-intelligence","creatorlens-core","sqlalchemy[asyncio]>=2","asyncpg>=0.30","alembic>=1.15","pydantic>=2.10"]
 
 [tool.uv.sources]
 creatorlens-core = { workspace = true }
+creatorlens-intelligence = { workspace = true }

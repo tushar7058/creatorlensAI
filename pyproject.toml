@@ -1,5 +1,5 @@
 [tool.uv.workspace]
-members = ["apps/api", "apps/worker", "packages/core", "packages/database"]
+members = ["apps/api", "apps/worker", "packages/core", "packages/database","packages/intelligence"]
 
 [dependency-groups]
 dev = ["httpx2", "pytest>=8", "ruff>=0.11", "mypy>=1.15"]
