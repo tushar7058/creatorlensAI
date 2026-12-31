@@ -2,12 +2,14 @@ import asyncio
 from collections import deque
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Literal
 from uuid import UUID, uuid4
 
 from creatorlens_core.config import Settings
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
@@ -17,6 +19,8 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from .discovery import router as discovery_router
 from .ingestions import install
+from .reports import router as reports_router
+from .sessions import router as sessions_router
 
 
 class Health(BaseModel):
@@ -46,6 +50,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.require_vectors = settings.require_vectors
     try:
         async with Redis.from_url(str(settings.redis_url)) as redis:
+            app.state.cache = redis
+            app.state.logins = deque()
+            app.state.hosts = {
+                "127.0.0.1:8000",
+                "127.0.0.1:8014",
+                "localhost:8000",
+                "127.0.0.1:5173",
+                "localhost:5173",
+            }
 
             async def probe() -> None:
                 async with engine.connect() as conn:
@@ -61,6 +74,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="CreatorLens AI", lifespan=lifespan)
 install(app)
+app.include_router(sessions_router)
+app.include_router(reports_router)
 app.include_router(discovery_router)
 
 
@@ -80,3 +95,22 @@ async def ready(request: Request) -> Health | JSONResponse:
         failure = Failure(error=DependencyError(request_id=uuid4()))
         return JSONResponse(status_code=503, content=failure.model_dump(mode="json"))
     return Health(status="ready")
+
+
+# Keep the API usable for CLI-only installs without a frontend build.
+WEB = Path(__file__).resolve().parents[3] / "web" / "dist"
+if (WEB / "index.html").is_file():
+    app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
+
+    @app.get("/", include_in_schema=False)
+    @app.get("/jobs", include_in_schema=False)
+    @app.get("/evaluation", include_in_schema=False)
+    @app.get("/creator/{creator_id}", include_in_schema=False)
+    async def dashboard() -> FileResponse:
+        return FileResponse(
+            WEB / "index.html",
+            headers={
+                "Cache-Control": "no-store",
+                "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+            },
+        )

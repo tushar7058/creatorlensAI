@@ -74,3 +74,12 @@ multiple workers. The query embedding timeout is one second and the application
 handler deadline is five seconds after body receipt. Set ingress read timeouts.
 To roll back, restore the previous API first and retain the additive index.
 Test downgrade to 002 only on a disposable database.
+
+## Local dashboard rollback
+Serve the compiled Vite files with FastAPI on loopback only. Keep Redis private,
+use an isolated logical database for the demo and protect local terminal access.
+The bundled session helper is for a single trusted workstation. Public access
+requires dedicated identity, TLS, gateway quotas and a separate deployment review.
+For rollback, stop the dashboard API and dev proxy, invalidate only issued demo
+sessions (or keep access disabled until their 30-minute TTL expires), and restore
+the previous API and matching assets. Keep existing migrations, volumes and reports.

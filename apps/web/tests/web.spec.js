@@ -1,0 +1,117 @@
+import { test, expect } from "@playwright/test";
+const result = {
+	creator_id: "abc",
+	display_name: "Loop Finch",
+	rank: 1,
+	evidence: [
+		{
+			evidence_id: "one",
+			excerpt: "Python",
+			source_uri: "https://example.invalid/demo",
+			observed_at: "2026-01-01T00:00:00Z",
+		},
+	],
+};
+test.beforeEach(async ({ page }) => {
+	await page.route("**/api/v1/session", (r) =>
+		r.fulfill({ json: { role: "operator" } }),
+	);
+});
+test("search states and revocation", async ({ page }) => {
+	let step = 0;
+	await page.route("**/search", (r) => {
+		step++;
+		return step === 1
+			? r.fulfill({ status: 503, json: {} })
+			: r.fulfill({
+					json: {
+						results: step === 2 ? [] : [result],
+						notices: ["Lexical-only retrieval"],
+					},
+				});
+	});
+	await page.route("**/creators/*", (r) =>
+		r.fulfill({ status: 404, json: {} }),
+	);
+	await page.goto("/");
+	await page.getByLabel("Campaign brief").fill("Python");
+	const submit = page.getByRole("button", { name: "Search" });
+	await submit.click();
+	await page.getByText("Retry", { exact: true }).click();
+	await expect(page.getByText(/No matches/)).toBeVisible();
+	await submit.click();
+	await expect(page.getByText("Lexical-only retrieval")).toBeVisible();
+	await page.getByText("Loop Finch").click();
+	await expect(page.getByText(/no longer available/)).toBeVisible();
+	await expect(page.getByText("Loop Finch")).toHaveCount(0);
+});
+test("superseded search and expiry", async ({ page }) => {
+	let n = 0;
+	await page.route("**/search", async (r) => {
+		if (++n === 1) {
+			await new Promise((resolve) => setTimeout(resolve, 500));
+			return r.fulfill({ json: { results: [result], notices: [] } });
+		}
+		if (n === 3) return r.fulfill({ status: 401, json: {} });
+		return r.fulfill({ json: { results: [], notices: [] } });
+	});
+	await page.goto("/");
+	const input = page.getByLabel("Campaign brief");
+	await input.fill("old");
+	await input.press("Enter");
+	await expect(page.getByText("Searching…")).toBeVisible();
+	await input.fill("new");
+	await input.press("Enter");
+	await expect(page.getByText(/No matches/)).toBeVisible();
+	await page.waitForTimeout(600);
+	await expect(page.getByText("Loop Finch")).toHaveCount(0);
+	await input.press("Enter");
+	await expect(page.getByLabel("One-time code")).toBeVisible();
+});
+test("retry same job and stop polling", async ({ page }) => {
+	const keys = [];
+	let polls = 0;
+	const job = {
+		job_id: "abc",
+		status: "partial_success",
+		counters: { seen: 60 },
+		enrichment: { pending: 1 },
+	};
+	await page.route("**/ingestions", (r) => {
+		keys.push(r.request().headers()["idempotency-key"]);
+		return keys.length === 1 ? r.abort() : r.fulfill({ json: job });
+	});
+	await page.route("**/ingestions/abc", (r) => {
+		polls++;
+		return r.fulfill({
+			json: { ...job, enrichment: polls > 1 ? null : job.enrichment },
+		});
+	});
+	await page.goto("/jobs");
+	await page.getByText("Start demo ingestion").click();
+	await page.getByText("Retry submission").click();
+	expect(keys[0]).toBe(keys[1]);
+	await expect(page.getByText("partial_success")).toBeVisible();
+	await expect.poll(() => polls).toBe(1);
+	await page.getByText("Pause").click();
+	await page.getByText("Resume").click();
+	await expect(page.getByText("Enrichment unavailable")).toBeVisible();
+	await page.getByText("Discover", { exact: true }).click();
+	await page.waitForTimeout(1100);
+	expect(polls).toBe(2);
+});
+test("no benchmark versus report corruption", async ({ page }) => {
+	let n = 0;
+	await page.route("**/latest", (r) =>
+		r.fulfill({
+			status: ++n === 1 ? 404 : 503,
+			json: {
+				error: { code: n === 1 ? "NOT_EVALUATED" : "REPORT_UNAVAILABLE" },
+			},
+		}),
+	);
+	await page.goto("/evaluation");
+	await expect(page.getByText("Not evaluated")).toBeVisible();
+	await page.reload();
+	await expect(page.getByText("Report unavailable")).toBeVisible();
+});

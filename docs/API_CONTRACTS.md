@@ -112,3 +112,17 @@ Empty matches return 200 with empty results. A failed query embedding or missing
 compatible vectors for lexical hits produces a lexical-only notice by default.
 REQUIRE_VECTORS=true makes these failures 503 VECTOR_UNAVAILABLE. Eligibility
 database errors always fail closed. Request errors include 401, 413, 422 and 429.
+
+## Dashboard sessions and reports
+POST /api/v1/session with X-Login-Code consumes one random 120-second code
+using Redis GETDEL. Successful sign-in sets a 30-minute HttpOnly SameSite=Strict
+cookie (Secure on HTTPS). GET /api/v1/session returns the current role.
+POST /api/v1/session/logout invalidates the cookie and Redis entry. Session
+POSTs require matching Origin and X-Dashboard: 1. Use the documented loopback
+hosts only. Login permits ten attempts per process per rolling minute.
+Redis failures return 503. Expired sessions return 401. Viewer sessions can
+search and inspect creators. Operators can also submit and inspect ingestion jobs
+and read GET /api/v1/admin/evaluations/latest. Existing X-API-Key clients retain
+their contract. A missing report returns 404 NOT_EVALUATED, invalid data returns
+503 REPORT_UNAVAILABLE. Successful reports contain aggregate fixture measurements,
+timings, sample counts and provenance. No browser route accepts a report path.

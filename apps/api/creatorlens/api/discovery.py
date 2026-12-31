@@ -10,7 +10,8 @@ from creatorlens_db.retrieval.ranking import detail, fuse, rank, tokens
 from creatorlens_intelligence import provider, validate_vector
 from fastapi import APIRouter, Request
 
-from .ingestions import DiscoveryRoute, Problem
+from .ingestions import DiscoveryRoute
+from .sessions import Problem
 
 router = APIRouter(prefix="/api/v1", route_class=DiscoveryRoute)
 log = logging.getLogger(__name__)

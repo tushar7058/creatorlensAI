@@ -12,14 +12,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, ConfigDict, ValidationError
+from redis.exceptions import RedisError
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-
-class Problem(Exception):
-    def __init__(self, status: int, code: str) -> None:
-        self.status = status
-        self.code = code
+from .sessions import Problem, session
 
 
 def install(api: FastAPI) -> None:
@@ -40,12 +37,17 @@ def install(api: FastAPI) -> None:
             status_code=problem.status,
         )
 
-    for cls in [Problem, RequestValidationError, SQLAlchemyError, OSError]:
+    for cls in [Problem, RequestValidationError, SQLAlchemyError, RedisError, OSError]:
         api.add_exception_handler(cls, error)
     api.include_router(router)
 
 
-async def authenticate(request: Request) -> None:
+async def authenticate(request: Request, viewer: bool = False) -> None:
+    if "x-api-key" not in request.headers:
+        access = await session(request)
+        if not viewer and access.role != "operator":
+            raise Problem(403, "FORBIDDEN")
+        return
     secret = request.app.state.admin
     if not secret or not compare_digest(
         secret.get_secret_value().encode(),
@@ -59,7 +61,7 @@ class ProtectedRoute(APIRoute):
         handler = super().get_route_handler()
 
         async def guarded(request: Request) -> Response:
-            await authenticate(request)
+            await authenticate(request, isinstance(self, DiscoveryRoute))
             if request.method == "POST":
                 size = 0
                 chunks: list[bytes] = []
@@ -89,7 +91,9 @@ class ProtectedRoute(APIRoute):
                     result = await handler(request)
                 result.headers["Cache-Control"] = "no-store"
                 return result
-            return await handler(request)
+            result = await handler(request)
+            result.headers["Cache-Control"] = "no-store"
+            return result
 
         return guarded
 

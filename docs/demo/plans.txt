@@ -1,0 +1,28 @@
+Bitmap Heap Scan on content_versions  (cost=8.61..15.55 rows=11 width=16) (actual time=0.038..0.043 rows=11 loops=1)
+  Recheck Cond: (to_tsvector('simple'::regconfig, ((title || ' '::text) || text_content)) @@ '''python'''::tsquery)
+  Heap Blocks: exact=2
+  Buffers: shared hit=4
+  ->  Bitmap Index Scan on versions_search  (cost=0.00..8.61 rows=11 width=0) (actual time=0.026..0.026 rows=11 loops=1)
+        Index Cond: (to_tsvector('simple'::regconfig, ((title || ' '::text) || text_content)) @@ '''python'''::tsquery)
+        Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=132
+Planning Time: 0.924 ms
+Execution Time: 0.063 ms
+Limit  (cost=27.99..28.02 rows=10 width=24) (actual time=0.154..0.155 rows=10 loops=1)
+  Buffers: shared hit=8
+  InitPlan 1 (returns $0)
+    ->  Limit  (cost=0.15..0.26 rows=1 width=48) (actual time=0.004..0.004 rows=1 loops=1)
+          Buffers: shared hit=2
+          ->  Index Scan using content_embeddings_pkey on content_embeddings content_embeddings_1  (cost=0.15..55.95 rows=520 width=48) (actual time=0.004..0.004 rows=1 loops=1)
+                Buffers: shared hit=2
+  ->  Sort  (cost=27.74..29.04 rows=520 width=24) (actual time=0.153..0.153 rows=10 loops=1)
+        Sort Key: ((content_embeddings.embedding <=> $0))
+        Sort Method: top-N heapsort  Memory: 25kB
+        Buffers: shared hit=8
+        ->  Seq Scan on content_embeddings  (cost=0.00..16.50 rows=520 width=24) (actual time=0.063..0.130 rows=45 loops=1)
+              Buffers: shared hit=5
+Planning:
+  Buffers: shared hit=46
+Planning Time: 0.211 ms
+Execution Time: 0.945 ms

@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "corpus": "649257e01de03aa1b5d1cbffa04107f191eec1c53989360b8021e5c1bfea360e",
+  "cases": [
+    {
+      "query": "Python for beginners",
+      "filters": {},
+      "grades": {
+        "creator_001": 2,
+        "creator_012": 1
+      }
+    },
+    {
+      "query": "AI tools for students",
+      "filters": {},
+      "grades": {
+        "creator_002": 2
+      }
+    },
+    {
+      "query": "पाइथन की शुरुआत",
+      "filters": {},
+      "grades": {
+        "creator_003": 2
+      }
+    },
+    {
+      "query": "Studio filming",
+      "filters": {},
+      "grades": {
+        "creator_004": 2
+      }
+    },
+    {
+      "query": "Running club",
+      "filters": {},
+      "grades": {
+        "creator_005": 2
+      }
+    },
+    {
+      "query": "Badminton basics",
+      "filters": {},
+      "grades": {
+        "creator_006": 2
+      }
+    },
+    {
+      "query": "Train travel",
+      "filters": {},
+      "grades": {
+        "creator_007": 2,
+        "creator_009": 1
+      }
+    },
+    {
+      "query": "शहर की यात्रा",
+      "filters": {},
+      "grades": {
+        "creator_008": 2
+      }
+    },
+    {
+      "query": "Travel photography",
+      "filters": {},
+      "grades": {
+        "creator_009": 2
+      }
+    },
+    {
+      "query": "Interface design",
+      "filters": {},
+      "grades": {
+        "creator_010": 2,
+        "creator_011": 1
+      }
+    },
+    {
+      "query": "Poster design",
+      "filters": {},
+      "grades": {
+        "creator_011": 2,
+        "creator_010": 1
+      }
+    },
+    {
+      "query": "Python graphics",
+      "filters": {},
+      "grades": {
+        "creator_012": 2,
+        "creator_001": 1
+      }
+    },
+    {
+      "query": "Visual design",
+      "filters": {},
+      "grades": {
+        "creator_010": 2,
+        "creator_011": 2
+      }
+    },
+    {
+      "query": "Train schedules",
+      "filters": {},
+      "grades": {
+        "creator_007": 2
+      }
+    },
+    {
+      "query": "Introductory coding",
+      "filters": {},
+      "grades": {
+        "creator_001": 2,
+        "creator_003": 2
+      }
+    },
+    {
+      "query": "Hindi travel guides",
+      "filters": {
+        "languages_any": [
+          "hi"
+        ]
+      },
+      "grades": {
+        "creator_008": 2
+      }
+    },
+    {
+      "query": "Accessible buttons and forms",
+      "filters": {},
+      "grades": {
+        "creator_010": 2
+      }
+    },
+    {
+      "query": "Marine biology",
+      "filters": {},
+      "grades": {}
+    },
+    {
+      "query": "Sourdough baking",
+      "filters": {},
+      "grades": {}
+    },
+    {
+      "query": "Hindi Python lessons",
+      "filters": {
+        "languages_any": [
+          "hi"
+        ]
+      },
+      "grades": {
+        "creator_003": 2
+      }
+    }
+  ]
+}

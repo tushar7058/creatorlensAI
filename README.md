@@ -8,16 +8,19 @@ Demonstrate a reliable data backbone that ingests authorized creator content, no
 
 ## Local API and fixture ingestion
 
-Install uv, Docker with Compose, and OpenSSL. From the project root run
+Install uv, Node 22.12+ with npm, Docker with Compose, and OpenSSL. From the project root run
 
 ```bash
 umask 077
 test -e .env || sed "s/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env.example > .env
 uv sync --locked --all-packages
+npm --prefix apps/web ci
+npm --prefix apps/web run build
 docker compose up -d --wait
 uv run --no-sync alembic upgrade head
 RUN_INTEGRATION=1 uv run --no-sync pytest -q
 export ADMIN_API_KEY="$(openssl rand -hex 32)"
+export DISCOVERY_LIMIT=500  # dedicated local benchmark instance only
 uv run --no-sync uvicorn creatorlens.api.main:app --reload
 ```
 
@@ -26,7 +29,7 @@ Postgres uses loopback port 55432 and Redis uses 6379. Keep the generated .env f
 Stop Uvicorn with Ctrl+C and use `docker compose down` to stop services while retaining data.
 Run `uv run --no-sync pytest -q` for offline tests. See [.github/workflows/ci.yml](.github/workflows/ci.yml) for lint and type checks.
 
-The API requires X-API-Key for submissions and job status. Set ADMIN_API_KEY
+The CLI HTTP client requires X-API-Key for submissions and job status. Set ADMIN_API_KEY
 in your local .env for a stable key or use the temporary export above. Keep it server-side.
 Run the following commands in separate terminals at the workspace root. The first two
 stay running. The final command queues the synthetic corpus and prints the job UUID.
@@ -103,3 +106,37 @@ Python, uv, FastAPI, async SQLAlchemy, Pydantic, Alembic, PostgreSQL/pgvector, R
 ## Working principle
 
 Ship a small, reliable prototype before adding scope. A claim like "Recall@5 = 90%" must come from a reproducible evaluation, not an invented sample. A fixture-backed demo must be visibly labeled as such.
+
+## Local dashboard
+
+Build before starting FastAPI. Open http://127.0.0.1:8000 and generate a
+single-use code in a separate trusted terminal, from the same checkout and Redis
+configuration. Use viewer for search only or operator for ingestion and evaluation.
+
+```bash
+uv run --no-sync python -m creatorlens.login operator
+```
+
+Paste the code into the sign-in form within two minutes. Start the worker and
+dispatcher as above. In Jobs, start demo ingestion and wait for the pending
+enrichment count to reach zero. Search for Python, open a creator and review
+citations. The Evaluation page starts at “Not evaluated” on a new checkout.
+
+Run the following from a shell sharing the API's ADMIN_API_KEY, DATABASE_URL
+and DISCOVERY_LIMIT. Use a dedicated local instance with the 60-article demo.
+The benchmark makes 61 HTTP calls, so the default 60/minute limit is insufficient.
+
+```bash
+uv run --no-sync python -m creatorlens.benchmark --port 8000
+```
+
+Reload Evaluation. Run artifacts live in .local/reports. See the [recorded
+comparison](docs/demo/summary.md), [query plans](docs/demo/plans.txt),
+[mobile view](docs/demo/mobile.png), [discovery](docs/demo/discovery.png),
+[evidence](docs/demo/evidence.png), [jobs](docs/demo/jobs.png),
+[evaluation](docs/demo/evaluation.png) and [silent walkthrough](docs/demo/walkthrough.webm).
+
+For development, npm --prefix apps/web run dev serves 127.0.0.1:5173 and
+proxies /api to the server on port 8000. The development server is local only.
+The checked-in Actions workflow remains disabled. Follow the local checks in
+[testing](docs/TESTING_EVALUATION.md).

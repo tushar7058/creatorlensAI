@@ -1,0 +1,4 @@
+mode,precision5,recall5,mrr,ndcg10,no_match,false_positives,verified_citations
+lexical,0.15000000000000002,0.75,0.6,0.75,4,1,48
+vector,0.15000000000000002,0.75,0.6,0.75,4,1,48
+hybrid,0.15000000000000002,0.75,0.6,0.75,4,1,48

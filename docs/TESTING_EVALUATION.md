@@ -74,3 +74,33 @@ SELECT id FROM content_versions
 WHERE to_tsvector('simple',title || ' ' || text_content)
       @@ plainto_tsquery('simple','python');
 ```
+
+## Dashboard release checks
+Run the isolated Python suite above after building the web app. Use Node 22.12+
+and installed Chrome. Run from the repository root with port 5173 free.
+
+```bash
+npm --prefix apps/web ci
+npm --prefix apps/web run lint
+npm --prefix apps/web run build
+npm --prefix apps/web test
+uv run --no-sync ruff check .
+uv run --no-sync ruff format --check .
+uv run --no-sync mypy packages apps/api apps/worker
+```
+
+For the live keyboard and 360px smoke check, run the isolated dashboard on
+127.0.0.1:8014 with a matching Redis configuration, demo corpus and completed
+benchmark (use --port 8014). Run node apps/web/walkthrough.mjs from the root.
+Recording requires Playwright's ffmpeg (cd apps/web and run npx playwright
+install ffmpeg). Adding --record from the root queues one replay and replaces
+the local walkthrough assets. No login code is recorded.
+
+The 20 frozen synthetic briefs map to external creator IDs. Missing judgments
+are zero. Report fixed Precision@5, first relevant reciprocal rank within ten,
+Recall@5 and nDCG@10 with exponential gains. Exclude zero-ideal cases from
+recall and nDCG only. All modes use the same passage-token gate. Measurements
+are for a single warm-up and 20 fresh loopback connections per concurrency level.
+p95 is the nineteenth sorted observation. The retrieval timer includes embedding
+and ranking. A failed request aborts the run. No live model, token, cost or
+production throughput claims follow from these samples.

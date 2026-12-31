@@ -76,3 +76,19 @@ are uncached. A revocation after the final check cannot retract bytes sent.
 Require a meaningful shared query token in a validated excerpt because hashed
 fixture vectors can collide. This limits paraphrase recall. Scores are ranking
 signals only. Lexical eligibility is independent of embedding availability.
+
+## ADR-014 · Local reviewer access and measurements
+Use Redis single-use codes and same-origin session cookies to avoid shipping an
+administrator key. Use React and Vite with TypeScript for the four documented
+views, Biome for lint and Playwright with local Chrome for regression and recording.
+No hosted service or frontend data cache is required. Jobs reuse idempotency keys
+for unconfirmed submissions and poll until enrichment completes.
+
+The fixture comparison uses the existing candidate functions inside a repeatable
+read transaction. Validate source ownership and passages, record eligibility
+before and after the run, then atomically replace a fixed local report. The
+report is historical and local files must remain trusted. Synthetic labels,
+hash collisions and the shared token requirement limit interpretation. In the
+recorded run all modes tied, and one of four no-match briefs returned a match.
+An automated formatting pass removed a retry effect dependency during development.
+The explicit retry callback and Chrome regression test now cover that failure.
