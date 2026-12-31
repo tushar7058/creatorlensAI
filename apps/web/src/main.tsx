@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { api } from "./api";
+import { api, ApiError } from "./api";
 import { Evaluation } from "./evaluation";
 import { Jobs } from "./jobs";
 import { Research } from "./research";
@@ -127,10 +127,24 @@ function App() {
 										}),
 									);
 									fail("");
-								} catch {
-									fail(
-										"Check your code or generate a new one. Codes expire after two minutes.",
-									);
+								} catch (err) {
+									if (err instanceof ApiError && err.code === "INVALID_CODE") {
+										fail(
+											"This code is invalid, expired or already used. Generate a new code and enter it within two minutes.",
+										);
+									} else if (err instanceof ApiError && err.status === 429) {
+										fail(
+											"Too many attempts. Wait a minute before trying again.",
+										);
+									} else if (err instanceof ApiError && err.status === 403) {
+										fail(
+											"Sign-in was blocked. Check the dashboard address and restart the development server.",
+										);
+									} else {
+										fail(
+											"Sign-in is unavailable. Check that the API and Redis are running.",
+										);
+									}
 								}
 							}}
 						>
