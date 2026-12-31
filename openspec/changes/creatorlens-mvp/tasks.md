@@ -23,10 +23,10 @@ Start today with phases 0–1. Aim for a 3-day focused POC, but prioritize verif
 - [ ] Optional: configure live extraction/embedding provider and one authorized original multimedia sample.
 
 ## Phase 3 — discovery (3–5 hours)
-- [ ] Full-text and exact vector candidate queries with hard filters.
-- [ ] RRF and creator grouping with cited explanation.
-- [ ] Search/detail API; unknown/deny and degraded mode behavior.
-- [ ] Integration tests with real Postgres pgvector.
+- [x] Full-text and exact vector candidate queries with hard filters.
+- [x] RRF and creator grouping with cited explanation.
+- [x] Search/detail API; unknown/deny and degraded mode behavior.
+- [x] Integration tests with real Postgres pgvector.
 - [ ] Optional: structured parser and LangGraph bounded workflow.
 
 ## Phase 4 — demo and release (4–6 hours)

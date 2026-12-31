@@ -1,4 +1,5 @@
 import asyncio
+import time
 from collections.abc import Callable, Coroutine
 from secrets import compare_digest
 from typing import Annotated, Any, Literal
@@ -53,7 +54,7 @@ async def authenticate(request: Request) -> None:
         raise Problem(401, "UNAUTHORIZED")
 
 
-class IngestionRoute(APIRoute):
+class ProtectedRoute(APIRoute):
     def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
         handler = super().get_route_handler()
 
@@ -76,12 +77,28 @@ class IngestionRoute(APIRoute):
                     }
 
                 request = Request(request.scope, receive)
+            if isinstance(self, DiscoveryRoute):
+                now = time.monotonic()
+                calls = request.app.state.calls
+                while calls and calls[0] <= now - 60:
+                    calls.popleft()
+                if len(calls) >= request.app.state.discovery_limit:
+                    raise Problem(429, "RATE_LIMITED")
+                calls.append(now)
+                async with asyncio.timeout(5):
+                    result = await handler(request)
+                result.headers["Cache-Control"] = "no-store"
+                return result
             return await handler(request)
 
         return guarded
 
 
-router = APIRouter(prefix="/api/v1/ingestions", route_class=IngestionRoute)
+class DiscoveryRoute(ProtectedRoute):
+    """Rate-limited authenticated reads."""
+
+
+router = APIRouter(prefix="/api/v1/ingestions", route_class=ProtectedRoute)
 
 
 class Submission(BaseModel):

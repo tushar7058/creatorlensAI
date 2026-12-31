@@ -11,6 +11,8 @@ class Settings(BaseSettings):
 
     app_env: Literal["local", "test"] = "local"
     model_mode: Literal["fixture"] = "fixture"
+    discovery_limit: int = Field(default=60, ge=1, le=10000)
+    require_vectors: bool = False
     admin_api_key: SecretStr | None = Field(default=None, min_length=32, repr=False)
     database_url: PostgresDsn = Field(repr=False)
     redis_url: RedisDsn = Field(repr=False)

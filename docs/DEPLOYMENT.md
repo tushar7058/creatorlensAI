@@ -63,3 +63,14 @@ backfill. STALE_OR_DENIED requires checking the current version and permissions.
 For rollback, stop submissions and dispatch, drain workers, then restore the prior
 application with additive tables intact. Downgrade to 001 only in disposable
 databases. This removes derived data and leaves the shared vector extension installed.
+
+## Discovery rollout
+Upgrade PostgreSQL to Alembic 003 before restarting the API. The GIN index
+build can block writes, so schedule it during a maintenance window. Smoke test
+the exact-topic request in README and verify no-match and revoked behavior.
+DISCOVERY_LIMIT defaults to 60 authenticated discovery calls per rolling minute
+per process across both routes. Enforce a shared quota at the gateway for
+multiple workers. The query embedding timeout is one second and the application
+handler deadline is five seconds after body receipt. Set ingress read timeouts.
+To roll back, restore the previous API first and retain the additive index.
+Test downgrade to 002 only on a disposable database.

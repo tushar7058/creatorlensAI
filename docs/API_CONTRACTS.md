@@ -31,7 +31,7 @@ A repeated key and identical request returns original job; conflicting payload r
 ```json
 {
   "query":"Beginner-friendly AI and Python educational creators",
-  "filters":{"languages_any":["hi","en"],"topics_any":["AI","Python"],"content_types":["video","article"]},
+  "filters":{"languages_any":["hi","en"],"topics_any":["AI tools for students","Python for beginners"],"content_types":["video","article"]},
   "top_k":5
 }
 ```
@@ -93,3 +93,22 @@ The original ingestion status can be succeeded while work remains pending.
 counters.enrichment_failed mirrors failed independently of ingestion counters.
 Analysis-only successes may lack vectors. Skipped includes denied and obsolete work.
 Job progress describes historical processing and never grants evidence access.
+
+## Phase 3 fixture discovery
+POST /api/v1/discovery/search and GET /api/v1/creators/{creator_id} require
+X-API-Key. No idempotency key is needed. The POST body is limited to 4096 bytes.
+Use 1–500 nonblank query characters and an integer top_k of 1–20 (default 5).
+Each supplied list accepts 1–20 labels of at most 100 characters. Omitted or
+null categories impose no restriction. Match any normalized exact value within
+each category and require all categories on one article. Unknown fields fail
+validation. Query terms are separate from filters.
+
+Responses include request_id and provider_mode. Search reports applied_filters,
+retrieval_mode (hybrid or lexical), notices and measured retrieval_ms. Each
+explanation references a version-scoped evidence_id. Detail returns creator_id,
+display_name, up to three cited items and their topics, languages, formats and
+unknowns. Missing and inaccessible creators both return 404 CREATOR_NOT_FOUND.
+Empty matches return 200 with empty results. A failed query embedding or missing
+compatible vectors for lexical hits produces a lexical-only notice by default.
+REQUIRE_VECTORS=true makes these failures 503 VECTOR_UNAVAILABLE. Eligibility
+database errors always fail closed. Request errors include 401, 413, 422 and 429.

@@ -1,4 +1,5 @@
 import asyncio
+from collections import deque
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Literal
@@ -14,6 +15,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
+from .discovery import router as discovery_router
 from .ingestions import install
 
 
@@ -34,9 +36,14 @@ class Failure(BaseModel):
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = Settings()
-    engine = create_async_engine(str(settings.database_url), pool_pre_ping=True)
+    engine = create_async_engine(
+        str(settings.database_url), pool_pre_ping=True, hide_parameters=True
+    )
     app.state.sessions = async_sessionmaker(engine)
     app.state.admin = settings.admin_api_key
+    app.state.calls = deque()
+    app.state.discovery_limit = settings.discovery_limit
+    app.state.require_vectors = settings.require_vectors
     try:
         async with Redis.from_url(str(settings.redis_url)) as redis:
 
@@ -54,6 +61,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="CreatorLens AI", lifespan=lifespan)
 install(app)
+app.include_router(discovery_router)
 
 
 @app.get("/api/v1/health/live")

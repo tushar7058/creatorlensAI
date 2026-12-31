@@ -65,6 +65,20 @@ def test_delivery(monkeypatch):
                 "pending": 0,
             }
             assert status["counters"]["enrichment_failed"] == 0
+            path = "/api/v1/discovery/search"
+            filters = {
+                "topics_any": ["Python for beginners"],
+                "languages_any": ["en"],
+                "content_types": ["article"],
+            }
+            body = {"query": "Python", "filters": filters, "top_k": 5}
+            hits = client.post(path, json=body).json()["results"]
+            assert len(hits) == 1 and hits[0]["display_name"] == "Loop Finch"
+            info = client.get("/api/v1/creators/" + hits[0]["creator_id"]).json()
+            assert info["topics"] == ["Python for beginners"]
+            filters["topics_any"] = ["Python"]
+            assert client.post(path, json=body).json()["results"] == []
+            assert client.post(path, json={"query": "यात्रा"}).json()["results"]
         finally:
             for child in children:
                 child.terminate()

@@ -61,3 +61,16 @@ docker compose exec -T postgres createdb -U creatorlens lens_phase1_test
   RUN_INTEGRATION=1 RUN_INGESTION=1 RUN_DELIVERY=1 uv run --no-sync pytest -q
 )
 ```
+
+## Revision 003 index smoke check
+On the local PostgreSQL 16 test database upgraded from 002 (60 versions),
+EXPLAIN (ANALYZE, BUFFERS, COSTS OFF) for the following predicate returned
+11 rows via Bitmap Index Scan on versions_search followed by Bitmap Heap Scan
+(two exact heap blocks, four shared hits overall). This warm-cache observation
+only tests the index expression. It gives no end-to-end latency guarantee.
+
+```sql
+SELECT id FROM content_versions
+WHERE to_tsvector('simple',title || ' ' || text_content)
+      @@ plainto_tsquery('simple','python');
+```

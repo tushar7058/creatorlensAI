@@ -1,0 +1,17 @@
+# Design
+
+## Context
+Migration 002 exposes current fixture inputs and policy fingerprints. profiles.ELIGIBLE requires a matching embedding. Reusing that join unchanged would hide lexical evidence during a vector outage. The fixture uses 64 hash buckets and cannot establish semantic relevance.
+
+## Goals / Non-Goals
+Deliver authenticated fixture search and detail under the existing v1 contract. Defer creator browsing, policy mutation, live models, LangGraph, approximate indexes and benchmark claims.
+
+## Decisions
+1. Follow docs/ARCHITECTURE.md for demo authentication. Share the existing server-side X-API-Key check without requiring ingestion idempotency headers. Apply the 4 KiB body cap before parsing, forbid unknown fields, default top_k to 5, and reject empty supplied filter lists. Normalize labels with Unicode NFC, case folding and collapsed whitespace. Treat the query as data. Use a configurable request limit with 429 and bounded database and provider timeouts. Log request ID, mode, duration and counts only.
+2. Add an Alembic GIN expression index on simple-config full text from version title and text. Build a parameterized common candidate relation from enrichment_inputs, successful current work, matching policy fingerprint, pipeline, extractor, schema and validated insights. Require publish and active status. Apply identical item-level filters before either limit. Do not require a vector for lexical eligibility. Only the vector branch joins embeddings by work, version, input hash, configured space and dimension.
+3. Embed the brief locally outside database transactions. Validate finite nonzero values and space. Use simple-config OR terms from normalized query tokens for lexical recall, exact cosine distance for vectors and stable item UUID ties. Bound each list to 100 items initially. Require a meaningful non-stopword query token in verified fixture evidence before accepting a match. Preserve Hindi text and reject punctuation-only matches. Use one-based reciprocal rank fusion with k=60, summing only present ranks. Group by best item, break creator ties by UUID and keep up to three distinct items.
+4. Recheck shortlisted IDs in a fresh read-committed statement immediately before serialization. Drop changed items and regroup survivors. Validate half-open Unicode spans and evidence references against current source text. Namespace local evidence IDs by version, attach server-owned URI and observed_at, and cite IDs in deterministic explanations. Detail derives attributes only from eligible passages with explicit unknowns. Avoid cached responses and historical profile reads. Never expose raw vectors or denied counts.
+5. Report request_id, provider_mode, applied filters, retrieval mode, notices, ordered results and measured retrieval_ms. Default to explicitly announced lexical fallback for query-vector failure. A required-vector configuration fails closed. Never mask policy or database errors with fallback. Keep reads in separate sessions if concurrent.
+
+## Risks / Trade-offs
+Exact scans suit the synthetic corpus. Inspect query plans before scaling. Token support reduces false positives from hashing but limits paraphrase recall. A final permission check cannot retract bytes already sent. Test revocation before that check. Upgrade from populated 002 before enabling routes. Roll back application routes first and retain existing data. Test index downgrade only in disposable databases.

@@ -39,7 +39,7 @@ uv run --no-sync python -m creatorlens.cli seed --dataset fixtures/demo
 
 Use GET /api/v1/ingestions/{job_id} with the same API key. A fresh seed job
 on unchanged data should report 60 unchanged items. See [API contracts](docs/API_CONTRACTS.md)
-and [isolated tests](docs/TESTING_EVALUATION.md). Search is planned for Phase 3.
+and [isolated tests](docs/TESTING_EVALUATION.md).
 
 See the [product specification](docs/PRODUCT_SPEC.md), [architecture](docs/ARCHITECTURE.md) and [implementation checklist](openspec/changes/creatorlens-mvp/tasks.md).
 
@@ -67,6 +67,25 @@ On an unchanged demo database the expected final counts are 55 succeeded and
 vectors. The fixture uses a fixed topic vocabulary and 64 token-hash buckets.
 It demonstrates evidence handling and does not measure semantic search quality.
 See [recovery and rollback](docs/DEPLOYMENT.md).
+
+## Search the synthetic corpus
+
+After the job reports zero pending enrichment records, use the same ADMIN_API_KEY
+as the API process in a trusted shell. Keep the key out of browser bundles.
+
+```bash
+curl -fsS http://127.0.0.1:8000/api/v1/discovery/search \
+  -H "X-API-Key: $ADMIN_API_KEY" -H "Content-Type: application/json" \
+  -d '{"query":"Python","filters":{"topics_any":["Python for beginners"],"languages_any":["en"],"content_types":["article"]},"top_k":5}'
+```
+
+The unchanged demo returns Loop Finch. Replacing only the topic filter with
+`["Python"]` yields an empty list because topic labels require exact matches.
+Use the returned creator_id in the detail request.
+
+```bash
+curl -fsS -H "X-API-Key: $ADMIN_API_KEY" "http://127.0.0.1:8000/api/v1/creators/$CREATOR_ID"
+```
 
 ## Target MVP
 

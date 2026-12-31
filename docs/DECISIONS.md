@@ -63,3 +63,16 @@ serialize on the creator, reread eligible work and preserve version-scoped citat
 Consumers must use current_profile rather than historical rows. Revocation blocks
 future use but cannot recall already transmitted input. Fixture vectors use pgvector
 with a fixed 64-dimensional space. Changing dimension requires a new migration.
+
+## ADR-013 · Phase 3 fixture discovery
+Use simple full-text OR terms and exact cosine over compatible 64-dimensional
+vectors. Each branch returns at most 100 eligible work IDs, ordered by score
+then item UUID. Sum 1/(60 + one-based rank) across branches. Group by creator,
+take the strongest item score and break ties by creator UUID. Verify the
+shortlist again under READ COMMITTED and rerank surviving creators. A changed
+work identity cannot substitute a newer version into an old rank. Responses
+are uncached. A revocation after the final check cannot retract bytes sent.
+
+Require a meaningful shared query token in a validated excerpt because hashed
+fixture vectors can collide. This limits paraphrase recall. Scores are ranking
+signals only. Lexical eligibility is independent of embedding availability.
