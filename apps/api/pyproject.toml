@@ -1,0 +1,19 @@
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+module-name = "creatorlens"
+
+[project]
+name = "creatorlens-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "creatorlens-core", "fastapi>=0.115", "pydantic>=2.10", "uvicorn>=0.34",
+    "sqlalchemy[asyncio]>=2.0", "asyncpg>=0.30", "redis>=5.2",
+]
+
+[tool.uv.sources]
+creatorlens-core = { workspace = true }

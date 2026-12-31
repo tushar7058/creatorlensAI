@@ -1,0 +1,49 @@
+# Tests, evaluation and performance
+
+## Test matrix
+| Area | Critical cases |
+|---|---|
+| Validation | malformed manifest, unknown fields, invalid timestamp, overlength query, unknown dataset |
+| Data | replay, update one record, conflicting duplicate, concurrent upsert, FK integrity, migration |
+| Worker | duplicate delivery, transient retry, stale lease, crash between DB write and ack, outbox recovery |
+| AI | malformed JSON, extra fields, nonexistent evidence ID, wrong substring, timeout, prompt injection content, fallback |
+| Policy | unknown denied, content override deny, revoked creator, revoked after indexing, no unauthorized LLM context, no cached leak |
+| Search | explicit filters, empty/no-match, ranking tie, only current vectors, vector dimension mismatch, lexical fallback |
+| API | idempotency conflict, pagination, auth, errors, response schema, rate-limit behavior |
+| Frontend | loading/empty/error, evidence rendering, fixture labels, admin protection |
+
+Unit tests do not need network. Integration tests run real PostgreSQL+pgvector and Redis in disposable services; SQLite is not a substitute for vector/index tests. Fake provider is deterministic. Live model tests require explicit opt-in, authorized sample and configured budget. CI must not require paid API calls.
+
+## Evaluation methodology
+- Version corpus, queries, graded labels, extractor/embedding config, retrieval implementation and commit hash.
+- Run lexical-only, vector-only, and hybrid under the same corpus, filters and query set. Record permitted relevant set.
+- Recall@k = retrieved relevant / total eligible relevant; exclude no-match queries from recall denominator and report them separately.
+- Precision@k = relevant retrieved / k for fixed k (document treatment of fewer returned).
+- MRR = mean reciprocal rank of first relevant result, 0 when none.
+- nDCG@k = DCG / ideal DCG using graded relevance and log discount; define zero-ideal case separately.
+- Report no-match false positives, evidence validity rate, structured output pass rate (raw and after repair), policy leakage count and provider fallback rate.
+- Use real embeddings for quality claims; fake embeddings test mechanics only. Avoid optimizing on final evaluation labels.
+
+## Proposed, not achieved, targets
+| Metric | Target |
+|---|---|
+| replay duplicate rows | zero |
+| unauthorized evidence retrieval | zero in suite |
+| valid structured live output after bounded repair | >= 99% on sufficiently sized evaluation |
+| Recall@5 | >= 0.85 |
+| nDCG@10 | >= 0.80 |
+| retrieval P95 excluding external explanation | < 500 ms on stated environment |
+| invalid evidence citations returned | zero |
+
+Small samples have high uncertainty. Report sample counts, failure cases and limitations; targets are not launch guarantees.
+
+## Benchmark procedure
+1. Seed corpus and warm up queries, record host specs and DB config.
+2. Run fixed query mix at concurrency 1, 5, 10; use bounded load on local environment only.
+3. Measure HTTP p50/p95, DB retrieval p50/p95, end-to-end LLM explanation time separately, error and timeout rates, throughput.
+4. Record actual usage/cost if available, separating ingestion and retrieval. If pricing or usage absent, say unknown.
+5. Save results JSON/CSV and readable markdown summary with command, commit, timestamp, fixture/live mode and provider identifiers.
+6. Use EXPLAIN ANALYZE in test DB for two representative searches; compare indexes if useful.
+
+## Release gate
+Clean install; migrations; fixture seed; tests pass; search works; denied data never returned; actual report generated; build succeeds; no secrets in diff. Record all failed or skipped checks.

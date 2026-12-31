@@ -1,0 +1,74 @@
+# API contract v1
+
+Base: /api/v1. JSON; RFC3339 UTC timestamps; UUID IDs. Use FastAPI-generated OpenAPI as source of executable contract. Use a demo API key for mutation/admin routes; server-side access controls for all nonpublic data. Never expose API key to browser bundle; use same-origin backend session or protected proxy for admin operations.
+
+## Routes
+| Method | Path | Status | Purpose |
+|---|---|---|---|
+| GET | /health/live | 200 | process health, no secrets |
+| GET | /health/ready | 200/503 | DB connectivity and essential configured dependencies |
+| POST | /api/v1/ingestions | 202 | create persisted ingestion job |
+| GET | /api/v1/ingestions/{job_id} | 200 | state, counts, safe failure codes |
+| GET | /api/v1/creators | 200 | cursor-paginated eligible profiles |
+| GET | /api/v1/creators/{creator_id} | 200/404 | creator with authorized profile and evidence |
+| POST | /api/v1/discovery/search | 200 | ranked evidence-grounded results |
+| PATCH | /api/v1/admin/policies/{policy_id} | 200 | authenticated demo revocation/update |
+| GET | /api/v1/admin/evaluations/latest | 200/404 | verified run summary |
+
+## Ingestion create
+Header Idempotency-Key required (bounded opaque string).
+```json
+{"source":"fixture","dataset":"demo","mode":"incremental"}
+```
+Dataset must be a registered identifier, not arbitrary file path/URL. Optional external adapter uses separately validated channel ID and explicit authorization.
+
+```json
+{"job_id":"11111111-1111-4111-8111-111111111111","status":"queued","status_url":"/api/v1/ingestions/11111111-1111-4111-8111-111111111111"}
+```
+A repeated key and identical request returns original job; conflicting payload returns 409. Job states: queued, running, retry_wait, succeeded, partial_success, failed, cancelled (only if cancellation implemented). Counters include seen, inserted, updated, unchanged, rejected, enrichment_failed. Document that inserted/updated/unchanged/rejected are mutually exclusive per record and enrichment_failed is independent.
+
+## Search request
+```json
+{
+  "query":"Beginner-friendly AI and Python educational creators",
+  "filters":{"languages_any":["hi","en"],"topics_any":["AI","Python"],"content_types":["video","article"]},
+  "top_k":5
+}
+```
+Query 1–500 characters; top_k 1–20. Filter fields are optional; explicit filters are hard restrictions and must not be broadened by an LLM. Define topic matching as normalized exact topic labels for this endpoint. Unknown attributes do not satisfy a filter.
+
+## Search response (illustrative synthetic example)
+```json
+{
+  "request_id":"demo-request",
+  "provider_mode":"fixture",
+  "results":[
+    {
+      "creator_id":"22222222-2222-4222-8222-222222222222",
+      "display_name":"Fictional Creator A",
+      "rank":1,
+      "ranking_score":0.0325,
+      "explanation":"Relevant tutorial covers beginner Python.",
+      "evidence":[{"evidence_id":"ev_demo_1","content_id":"33333333-3333-4333-8333-333333333333","excerpt":"An introductory Python variables tutorial.","source_uri":"https://example.invalid/demo/python","observed_at":"2026-12-31T00:00:00Z"}]
+    }
+  ],
+  "notices":["Synthetic fixture data; ranking scores are not probabilities."],
+  "retrieval_ms":18
+}
+```
+All IDs, scores and timings above are examples. Explanations must cite eligible evidence IDs. Missing evidence means omit result or return explicit insufficient-evidence state. Never claim a numerical match probability without calibration.
+
+## Error envelope
+```json
+{"error":{"code":"IDEMPOTENCY_CONFLICT","message":"Key already used with another request.","request_id":"demo-request"}}
+```
+400 invalid semantics, 401 unauthenticated, 403 denied, 404 missing/inaccessible resource, 409 conflict, 422 validation, 429 limit, 503 dependency unavailable. Normalize FastAPI validation errors or document a deliberate exception. No stack traces or raw provider responses.
+
+## Security / limits
+Bind local demo to loopback by default, restrict CORS to configured origins, impose request and media size limits, rate limit expensive endpoints, validate path/URL inputs, avoid SSRF (no arbitrary URL fetching), and never log tokens. For public deployment, expose read-only synthetic discovery and protect ingestion/admin via authenticated server routes.
+
+## Phase 0 probes
+GET /api/v1/health/live returns {"status":"live"} without contacting dependencies.
+GET /api/v1/health/ready returns {"status":"ready"} after SELECT 1 and Redis PING.
+A connectivity failure or expiry of the shared three-second timeout returns 503 with
+DEPENDENCY_UNAVAILABLE and a generated UUID in the error envelope.
