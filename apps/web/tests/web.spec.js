@@ -69,7 +69,7 @@ test("superseded search and expiry", async ({ page }) => {
 	await page.waitForTimeout(600);
 	await expect(page.getByText("Loop Finch")).toHaveCount(0);
 	await input.press("Enter");
-	await expect(page.getByLabel("One-time code")).toBeVisible();
+	await expect(page.getByLabel("Password")).toBeVisible();
 });
 test("retry same job and stop polling", async ({ page }) => {
 	const keys = [];
@@ -118,30 +118,58 @@ test("no benchmark versus report corruption", async ({ page }) => {
 	await page.reload();
 	await expect(page.getByText("Report unavailable")).toBeVisible();
 });
-test("production verification and password login", async ({ page }) => {
-	await page.route("**/session/options", (r) =>
-		r.fulfill({ json: { production: true } }),
-	);
-	await page.route("**/api/v1/session", (r) =>
-		r.fulfill({ status: 401, json: {} }),
-	);
-	await page.route("**/auth/complete", (r) => {
-		expect(r.request().postDataJSON().token).toBe("sample");
-		return r.fulfill({ json: { ok: true } });
+for (const production of [false, true]) {
+	test(`register once and return (production=${production})`, async ({
+		page,
+	}) => {
+		await page.route("**/session/options", (r) =>
+			r.fulfill({ json: { production } }),
+		);
+		await page.route("**/api/v1/session", (r) =>
+			r.fulfill({ status: 401, json: {} }),
+		);
+		let created = 0,
+			attempts = 0;
+		await page.route("**/auth/register", (r) => {
+			created++;
+			expect(Object.keys(r.request().postDataJSON()).sort()).toEqual([
+				"email",
+				"password",
+			]);
+			return r.fulfill({ status: 201, json: { role: "viewer" } });
+		});
+		await page.route("**/session/logout", (r) =>
+			r.fulfill({ json: { ok: true } }),
+		);
+		await page.route("**/auth/password", (r) =>
+			++attempts === 1
+				? r.fulfill({
+						status: 401,
+						json: { error: { code: "INVALID_CREDENTIALS" } },
+					})
+				: r.fulfill({ json: { role: "admin" } }),
+		);
+		await page.goto("/");
+		await expect(page.getByText(/Google|one-time code/i)).toHaveCount(0);
+		await page.getByRole("button", { name: "Create account" }).click();
+		async function submit() {
+			await page.getByLabel("Email", { exact: true }).fill("a@example.com");
+			await page
+				.getByLabel("Password", { exact: true })
+				.fill("a long test password");
+			await page.getByLabel("Password", { exact: true }).press("Enter");
+		}
+		await submit();
+		await page.getByRole("button", { name: "Sign out" }).click();
+		await submit();
+		await expect(page.getByRole("alert")).toContainText(
+			"Incorrect email or password",
+		);
+		await submit();
+		await expect(page.getByText("Account", { exact: true })).toBeVisible();
+		expect(created).toBe(1);
 	});
-	await page.route("**/auth/password", (r) =>
-		r.fulfill({ json: { role: "admin" } }),
-	);
-	await page.goto("/#token=sample");
-	await page.getByLabel("Password").fill("a long test password");
-	await expect(page).toHaveURL(/\/$/);
-	await page.getByText("Set password").last().click();
-	await page.getByLabel("Email").fill("a@example.com");
-	await page.getByLabel("Password").fill("a long test password");
-	await page.getByRole("button", { name: "Sign in", exact: true }).click();
-	await expect(page.getByText("Account", { exact: true })).toBeVisible();
-});
-
+}
 test("YouTube discovery keeps briefs private and handles failures", async ({
 	page,
 }) => {

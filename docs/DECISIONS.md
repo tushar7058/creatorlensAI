@@ -104,3 +104,7 @@ A separate session-only keyword form protects local campaign briefs and preserve
 ## YouTube cards
 
 Join the two optional batches by exact IDs while preserving search order and repeated creators. Reserve both requests atomically and retain partial data on timeout. This keeps latency and quota use independent of card count. Use direct original imagery, explicit preview activation, a privacy-enhanced iframe and external links. The player alone receives the dashboard origin. Keep synthetic rankings, AI and persistent storage separate.
+
+## Password-only dashboard authentication
+
+The adopt-password-only-login decision supersedes the Google and verification requirements in the pending creatorlens-mvp operations change and the unfinished add-local-password-login proposal. Reconcile those earlier plans before archive. Both environments use explicit registration, Argon2id password checks and account-backed sessions. Email identifies an account without proving mailbox ownership. Privilege grants and recovery require independent identity checks. Historical verification timestamps and identities remain preserved. YouTube and AI credentials are independent.

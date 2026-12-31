@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
-from . import accounts, google, youtube
+from . import accounts, youtube
 from .discovery import router as discovery_router
 from .ingestions import install
 from .reports import router as reports_router
@@ -61,7 +61,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     try:
         async with Redis.from_url(str(settings.redis_url)) as redis:
             app.state.cache = redis
-            app.state.logins = deque()
             app.state.hosts = {
                 "127.0.0.1:8000",
                 "127.0.0.1:8014",
@@ -78,7 +77,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                     if settings.app_env == "production":
                         if not await conn.scalar(
                             text(
-                                "SELECT EXISTS(SELECT FROM pg_extension WHERE extname='vector') AND (SELECT version_num FROM alembic_version)='005'"
+                                "SELECT EXISTS(SELECT FROM pg_extension WHERE extname='vector') AND (SELECT version_num FROM alembic_version)='006'"
                             )
                         ):
                             raise ConnectionError
@@ -96,7 +95,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="CreatorLens AI", lifespan=lifespan)
 install(app)
 app.include_router(accounts.router)
-app.include_router(google.router)
+
 app.include_router(youtube.router)
 
 
@@ -105,7 +104,7 @@ async def guard(request: Request, call_next: RequestResponseEndpoint) -> Respons
     path = request.url.path
     auth = path.startswith("/api/v1/auth/")
     try:
-        if request.app.state.settings.app_env == "production":
+        if auth or request.app.state.settings.app_env == "production":
             if not path.startswith("/api/v1/health/"):
                 check(request)
             if auth and request.method == "POST":
@@ -126,8 +125,7 @@ async def guard(request: Request, call_next: RequestResponseEndpoint) -> Respons
                 )
                 if count > 20:
                     raise Problem(429, "RATE_LIMITED")
-        elif auth:
-            raise Problem(404, "UNAVAILABLE")
+
     except (OSError, RedisError, Problem) as exc:
         issue = (
             exc if isinstance(exc, Problem) else Problem(503, "DEPENDENCY_UNAVAILABLE")
@@ -141,6 +139,7 @@ async def guard(request: Request, call_next: RequestResponseEndpoint) -> Respons
                 }
             },
             status_code=issue.status,
+            headers={"Cache-Control": "no-store"},
         )
     response = await call_next(request)
     if auth:

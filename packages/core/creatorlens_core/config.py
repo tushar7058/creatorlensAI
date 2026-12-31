@@ -42,10 +42,6 @@ class Settings(BaseSettings):
         return value
 
     public_origin: str = Field(default="", pattern=r"^$|^https://[a-z0-9.-]+$")
-    google_client_id: str = ""
-    google_client_secret: SecretStr | None = None
-    mail_api_key: SecretStr | None = None
-    mail_from: str = ""
     youtube_api_key: SecretStr | None = Field(default=None, repr=False)
     youtube_daily_detail_limit: int = Field(default=160, ge=0)
     youtube_daily_search_limit: int = Field(default=80, ge=1)
@@ -76,16 +72,8 @@ class Settings(BaseSettings):
         if self.app_env == "production":
             if self.admin_api_key:
                 raise ValueError("Demo credentials disabled")
-            if self.service_role == "web" and not all(
-                [
-                    self.public_origin,
-                    self.google_client_id,
-                    self.google_client_secret,
-                    self.mail_api_key,
-                    self.mail_from,
-                ]
-            ):
-                raise ValueError("Missing production web configuration")
+            if self.service_role == "web" and not self.public_origin:
+                raise ValueError("Missing trusted HTTPS origin")
         if self.model_mode == "live":
             if not all(
                 [

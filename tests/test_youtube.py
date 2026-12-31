@@ -1,4 +1,4 @@
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 from uuid import uuid4
 
 import httpx
@@ -22,7 +22,12 @@ def client(monkeypatch):
         headers={"origin": "http://localhost:8000", "x-dashboard": "1"},
     ) as c:
         cache = AsyncMock()
-        cache.get.return_value = b"viewer"
+        cache.get.return_value = f"{uuid4()}:0".encode()
+        sessions = MagicMock()
+        sessions.begin.return_value.__aenter__.return_value.scalar.return_value = (
+            "viewer"
+        )
+        monkeypatch.setattr(app.state, "sessions", sessions)
         cache.eval.return_value = 1
         monkeypatch.setattr(app.state, "cache", cache)
         c.cookies.set("lens", "test")
@@ -57,7 +62,10 @@ def test_denied(client, monkeypatch):
         ).status_code
         == 401
     )
-    app.state.cache.eval.assert_not_called()
+    assert all(
+        "lens:discovery:" in call.args[2]
+        for call in app.state.cache.eval.await_args_list
+    )
     outbound.assert_not_called()
 
 
@@ -164,13 +172,11 @@ def test_order(client, monkeypatch):
 
 def test_isolation(client, monkeypatch, caplog):
     import logging
-    from unittest.mock import Mock
 
     from creatorlens_intelligence import live
 
     caplog.set_level(logging.DEBUG)
-    db = Mock(side_effect=AssertionError("Unexpected DB use"))
-    monkeypatch.setattr(app.state, "sessions", db)
+    db = app.state.sessions.begin.return_value.__aenter__.return_value
     ai = AsyncMock()
     monkeypatch.setattr(live, "call", ai)
     send = AsyncMock(return_value=httpx.Response(200, json={"items": [item()]}))
@@ -185,9 +191,10 @@ def test_isolation(client, monkeypatch, caplog):
     assert "synthetic-key" not in str(req.url)
     for value in ("synthetic-key", BODY["query"], "private+keyword"):
         assert value not in caplog.text + response.text
-    db.assert_not_called()
+    db.scalar.assert_awaited_once()
+    db.execute.assert_not_called()
     ai.assert_not_called()
-    assert [c[0] for c in app.state.cache.mock_calls] == ["get", "eval", "eval"]
+    assert [c[0] for c in app.state.cache.mock_calls] == ["get", "eval", "eval", "eval"]
 
 
 def test_card_contract():

@@ -1,10 +1,6 @@
 import { useState } from "react";
-import { api } from "./api";
+import { api, ApiError } from "./api";
 export type Session = { mode?: string; role: "viewer" | "operator" | "admin" };
-const fragment = location.hash.slice(1);
-let token = new URLSearchParams(fragment).get("token");
-let linking = fragment === "confirm-link";
-if (token || linking) history.replaceState(null, "", location.pathname);
 export function Account({
 	session,
 	set,
@@ -18,43 +14,16 @@ export function Account({
 			show("");
 			await action();
 		} catch {
-			show("Request failed. Check your details or request a new link.");
+			show("Account update failed. Check the email and your permissions.");
 		}
 	}
-	function google() {
-		run(async () => {
-			location.assign(
-				(
-					await api<{ url: string }>(
-						session ? "auth/google/start?link=true" : "auth/google/start",
-						{},
-					)
-				).url,
-			);
-		});
-	}
-	if (session && !token)
+	const [register, choose] = useState(false);
+	const [busy, wait] = useState(false);
+	if (session)
 		return (
-			<details open={linking}>
+			<details>
 				<summary>Account</summary>
-				{linking ? (
-					<button
-						type="button"
-						onClick={() =>
-							run(async () => {
-								await api("auth/google/confirm", {});
-								linking = false;
-								show("Google linked.");
-							})
-						}
-					>
-						Confirm Google link
-					</button>
-				) : (
-					<button type="button" onClick={google}>
-						Link Google
-					</button>
-				)}
+				<p>Signed in as {session.role}</p>
 				{session.role === "admin" && (
 					<form
 						onSubmit={(e) => {
@@ -92,67 +61,92 @@ export function Account({
 				<p role="status">{message}</p>
 			</details>
 		);
+	const action = register ? "Create account" : "Sign in";
 	return (
 		<section className="login">
-			<h1>{token ? "Choose a password" : "Sign in"}</h1>
+			<small>CREATORLENS</small>
+			<h1>{action}</h1>
 			<form
-				onSubmit={(e) => {
+				aria-busy={busy}
+				onSubmit={async (e) => {
 					e.preventDefault();
-					const form = e.currentTarget;
-					const data = new FormData(form);
-					const email = data.get("email"),
-						password = data.get("password");
-					const action = (
-						(e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement
-					)?.value;
-					run(async () => {
-						if (token) {
-							await api("auth/complete", { token, password });
-							token = null;
-							form.reset();
-							set(null);
-							show("Password saved. Sign in to continue.");
-						} else if (action === "verify" || action === "reset") {
-							await api(`auth/request/${action}`, { email });
-							show("If eligible, check your inbox for a link.");
-						} else
-							set(await api<Session>("auth/password", { email, password }));
-					});
+					if (busy) return;
+					const data = new FormData(e.currentTarget);
+					show("");
+					wait(true);
+					try {
+						const result = await api<Session>(
+							register ? "auth/register" : "auth/password",
+							{
+								email: String(data.get("email")).trim(),
+								password: data.get("password"),
+							},
+						);
+						choose(false);
+						set(result);
+					} catch (error) {
+						const status = error instanceof ApiError ? error.status : 0;
+						show(
+							status === 401
+								? "Incorrect email or password."
+								: status === 409
+									? "An account already exists. Sign in with your password."
+									: status === 429
+										? "Too many attempts. Wait a minute and try again."
+										: status === 422
+											? "Check the email and password length."
+											: status === 403
+												? "Sign-in blocked. Check the dashboard address."
+												: register
+													? "Registration could not be confirmed. Try signing in before registering again."
+													: "Cannot sign in right now. Try again shortly.",
+						);
+					} finally {
+						wait(false);
+					}
 				}}
 			>
-				{!token && (
-					<label>
-						Email
-						<input type="email" required name="email" autoComplete="email" />
-					</label>
-				)}
-				<label>
+				<label className="wide">
+					Email
+					<input type="email" autoComplete="username" name="email" required />
+				</label>
+				<label className="wide">
 					Password
 					<input
-						name="password"
 						type="password"
+						autoComplete={register ? "new-password" : "current-password"}
+						name="password"
 						minLength={12}
 						maxLength={256}
 						required
-						autoComplete={token ? "new-password" : "current-password"}
+						aria-describedby={register ? "password-help" : undefined}
 					/>
 				</label>
-				<button type="submit">{token ? "Set password" : "Sign in"}</button>
-				{!token && (
-					<>
-						<button type="submit" value="verify" formNoValidate>
-							Create account
-						</button>
-						<button type="submit" value="reset" formNoValidate>
-							Forgot password
-						</button>
-						<button type="button" onClick={google}>
-							Continue with Google
-						</button>
-					</>
+				{register && (
+					<span id="password-help">
+						Use 12–256 characters. Keep your password safe. Recovery requires
+						administrator assistance.
+					</span>
 				)}
+				<button className="wide" type="submit" disabled={busy}>
+					{busy ? "Please wait…" : action}
+				</button>
 			</form>
-			<p role="status">{message}</p>
+			{message && <p role="alert">{message}</p>}
+			<p>
+				{register ? "Already registered?" : "New to CreatorLens?"}{" "}
+				<button
+					type="button"
+					className="link"
+					disabled={busy}
+					onClick={() => {
+						show("");
+						choose(!register);
+					}}
+				>
+					{register ? "Sign in" : "Create account"}
+				</button>
+			</p>
 		</section>
 	);
 }

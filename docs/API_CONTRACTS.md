@@ -114,12 +114,7 @@ REQUIRE_VECTORS=true makes these failures 503 VECTOR_UNAVAILABLE. Eligibility
 database errors always fail closed. Request errors include 401, 413, 422 and 429.
 
 ## Dashboard sessions and reports
-POST /api/v1/session with X-Login-Code consumes one random 120-second code
-using Redis GETDEL. Successful sign-in sets a 30-minute HttpOnly SameSite=Strict
-cookie (Secure on HTTPS). GET /api/v1/session returns the current role.
-POST /api/v1/session/logout invalidates the cookie and Redis entry. Session
-POSTs require matching Origin and X-Dashboard: 1. Use the documented loopback
-hosts only. Login permits ten attempts per process per rolling minute.
+Registration and password login set a 30-minute HttpOnly SameSite=Strict cookie with Secure on Render. Use the documented loopback hosts in development. Session POSTs require the matching Origin and X-Dashboard header.
 Redis failures return 503. Expired sessions return 401. Viewer sessions can
 search and inspect creators. Operators can also submit and inspect ingestion jobs
 and read GET /api/v1/admin/evaluations/latest. Existing X-API-Key clients retain
@@ -127,23 +122,19 @@ their contract. A missing report returns 404 NOT_EVALUATED, invalid data returns
 503 REPORT_UNAVAILABLE. Successful reports contain aggregate fixture measurements,
 timings, sample counts and provenance. No browser route accepts a report path.
 
-## Production authentication and live discovery
+## Password authentication and live discovery
 
-All paths below are under /api/v1. Use the configured HTTPS host and same-origin cookies. POST requests require matching Origin, X-Dashboard set to 1 and JSON. Auth POST bodies must provide Content-Length up to 4096 bytes. Redis limits authentication attempts to 20 per minute per observed client address. Discovery uses DISCOVERY_LIMIT per account per minute. Errors include a request ID. Rate limits return 429 and dependency outages return 503.
+All paths below are under /api/v1. Use the configured production HTTPS host or local loopback origin and same-origin cookies. POST requests require matching Origin, X-Dashboard set to 1 and JSON. Auth POST bodies must provide Content-Length up to 4096 bytes. Redis limits authentication attempts to 20 per minute per observed client address. Discovery uses DISCOVERY_LIMIT per account per minute. Errors include a request ID. Rate limits return 429 and dependency outages return 503.
 
 | Method and path | Request and result |
 | --- | --- |
 | GET session/options | Returns production boolean |
-| POST auth/request/verify or auth/request/reset | Send email field. Returns generic 202. Mail contains a single-use 15-minute token in a URL fragment |
-| POST auth/complete | Send token and password of 12–256 characters. Sign in again after reset |
-| POST auth/password | Send email and password. Rotates the 30-minute secure HttpOnly session |
-| POST auth/google/start | Returns url. Use ?link=true while authenticated to initiate explicit linking |
-| GET auth/google/callback | Validates code and state. A matching unlinked address returns 409 LINK_REQUIRED |
-| POST auth/google/confirm | Send {} from the initiating account to confirm a pending link |
+| POST auth/register | Send only email and password (12–256 characters). Returns 201 with viewer session, or 409 ACCOUNT_EXISTS |
+| POST auth/password | Same fields. Returns 200 with current role and model mode or 401 INVALID_CREDENTIALS. Never creates accounts |
 | GET session or POST session/logout | Read role and AI mode or revoke the current cookie |
 | POST auth/role | Admin sends email, role and disabled for another account. Revokes prior sessions |
 
-Verified accounts start as viewers with discovery access. Operators can also manage ingestion and read fixture evaluation. Administrators can change access. Production rejects local codes and demo keys. POST discovery/search accepts optional boolean allow_google_embedding, default false. Live requests without authorization use lexical retrieval with a notice or return 503 when vectors are mandatory. Fixture reports remain synthetic regardless of current AI mode.
+Registration normalizes email to lowercase and preserves password whitespace. The address is unverified. After a 503 during registration, try signing in before retrying registration. The old code POST, Google endpoints, verification links and email recovery routes are retired. Accounts start as viewers with discovery access. Operators can also manage ingestion and read fixture evaluation. Administrators can change access. Production rejects local codes and demo keys. POST discovery/search accepts optional boolean allow_google_embedding, default false. Live requests without authorization use lexical retrieval with a notice or return 503 when vectors are mandatory. Fixture reports remain synthetic regardless of current AI mode.
 
 ## YouTube discovery
 

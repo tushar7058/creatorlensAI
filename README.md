@@ -45,13 +45,9 @@ Leave this terminal running. FastAPI serves both the [dashboard](http://127.0.0.
 
 ### 2. Sign in
 
-In another terminal, generate a local operator code.
+Open [CreatorLens](http://127.0.0.1:8000). Select **Create account**, enter an email and a password of 12–256 characters, then submit. The dashboard opens immediately. Next time, select **Sign in** with the same credentials. No terminal code or email verification is required. Save your password in a password manager. Recovery requires a trusted administrator.
 
-```bash
-uv run --no-sync python -m creatorlens.login operator
-```
-
-Open [CreatorLens](http://127.0.0.1:8000), paste the code and select **Sign in**. Each code works once and expires after two minutes. Use `viewer` in place of `operator` for search-only access.
+New accounts can search as viewers. To load the demo or view evaluation reports, follow the [one-time operator setup](docs/DEPLOYMENT.md#password-account-administration) and sign in again.
 
 **Only interested in real creators?** Skip to [YouTube search](#youtube-search). For the key-free demo, continue below.
 
@@ -216,7 +212,7 @@ uv run --no-sync python -m creatorlens.benchmark --port 8000
 
 | Symptom | What to check |
 |---|---|
-| Sign-in fails | Generate a fresh code from the same checkout. Check Redis and restart Vite if the dashboard reports an origin error. |
+| Sign-in fails | Use Create account only once. Check that Alembic is at revision 006. Check Redis and restart Vite if the dashboard reports an origin error. |
 | Local search is empty | Confirm ingestion finished, clear filters and try `Python`. A healthy API can still have an empty database. |
 | A job stays pending | Check that both the dispatcher and Celery worker are running with the same database and Redis settings. |
 | YouTube is unavailable | Check the server key, restart FastAPI and refresh the page. Check the Google project quota if the limit is reached. |
@@ -226,7 +222,7 @@ uv run --no-sync python -m creatorlens.benchmark --port 8000
 
 ## Deployment
 
-The [Render blueprint](render.yaml) defines the web service, worker, dispatcher, PostgreSQL and Key Value. It defaults to fixture mode and manual deployment. Review paid plans, production authentication, secret handling and rollback in the [Render release guide](docs/DEPLOYMENT.md#phase-5-on-render) before provisioning. Production uses Google sign-in or verified email and password. Local codes and demo API keys are disabled.
+The [Render blueprint](render.yaml) defines the web service, worker, dispatcher, PostgreSQL and Key Value. It defaults to fixture mode and manual deployment. Review paid plans, production authentication, secret handling and rollback in the [Render release guide](docs/DEPLOYMENT.md#phase-5-on-render) before provisioning. Production uses the same email and password flow. Demo API keys are disabled on Render.
 
 ## Documentation
 

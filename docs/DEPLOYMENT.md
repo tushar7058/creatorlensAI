@@ -75,33 +75,39 @@ handler deadline is five seconds after body receipt. Set ingress read timeouts.
 To roll back, restore the previous API first and retain the additive index.
 Test downgrade to 002 only on a disposable database.
 
-## Local dashboard rollback
-Serve the compiled Vite files with FastAPI on loopback only. Keep Redis private,
-use an isolated logical database for the demo and protect local terminal access.
-The bundled session helper is for a single trusted workstation. Public access
-requires dedicated identity, TLS, gateway quotas and a separate deployment review.
-For rollback, stop the dashboard API and dev proxy, invalidate only issued demo
-sessions (or keep access disabled until their 30-minute TTL expires), and restore
-the previous API and matching assets. Keep existing migrations, volumes and reports.
+## Password account administration
+
+Use private local PostgreSQL and Redis instances separate from Render. Only a trusted operator with database access may bootstrap an owner, promote a local account or restore password access. An email is an unverified username. Confirm the person and the exact account independently before granting access. On a fresh installation keep registration private while the owner registers.
+
+For local Jobs access, run `docker compose exec postgres psql -U creatorlens`. Inspect the intended row and substitute its UUID. Use the same procedure with role `admin` only for an independently identified owner. Existing admins can manage other users through Account.
+
+```sql
+SELECT id, role, disabled, password_hash IS NOT NULL AS has_password
+FROM accounts WHERE email='owner@example.invalid';
+BEGIN;
+UPDATE accounts SET role='operator', epoch=epoch+1
+WHERE id='<confirmed-uuid>' AND role='viewer' AND NOT disabled AND password_hash IS NOT NULL
+RETURNING id, role;
+-- Enter COMMIT only after checking one expected row. Otherwise enter ROLLBACK.
+```
+
+Sign in again. For a forgotten password or a legacy Google-only account, use a trusted interactive shell with the target database configuration. Run `uv run --no-sync python -m creatorlens.password <confirmed-uuid>` and enter the new password twice at the hidden prompts. Never pass credentials in arguments. This invalidates prior sessions and leaves the role and disabled flag intact.
+
+## Password cutover
+
+Back up PostgreSQL and test revision 006 on a disposable copy. Inventory passwordless accounts with `SELECT id,role,disabled FROM accounts WHERE password_hash IS NULL`. Pause traffic and arrange independently authorized password setup for those users before retiring previous access. On an existing hosted installation require at least one enabled administrator with working password access before cutover. Sessions created before the change are ignored. Remove old Google OAuth client and mail secrets from web configuration. Retain Google AI and YouTube keys if used.
+
+For rollback, keep traffic closed and use a compatible release. Never mark unverified accounts as verified. Revision 006 refuses downgrade when unverified rows exist. Preserve registrations, password changes and revocations when reconciling a backup. Do not expose a legacy login endpoint or reuse old sessions.
 
 ## Phase 5 on Render
 
 Review render.yaml before creating resources. The example uses paid plans, manual releases, a single web instance with a disk and two background processes. Confirm Python 3.12, uv and Node tooling in the build environment. Use private connections in one region. Keep external database and Key Value access disabled. Use noeviction and reserve capacity for jobs and sessions. Restrict database privileges to the application schema and use a separate owner for migrations where available. Confirm pgvector is available before migration. Use an isolated staging database first.
 
-Set PUBLIC_ORIGIN to the exact HTTPS URL without a trailing slash. Register that origin plus /api/v1/auth/google/callback as the Google redirect URI. Supply GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, MAIL_FROM (verified sender) and MAIL_API_KEY (Resend) on web only. Disable link tracking and redact callback queries in ingress logs. Never set ADMIN_API_KEY. Forward the original Host. Forwarded headers are ignored by default. Login limits then share a bucket for clients behind the same proxy. Only enable proxy headers after verifying trusted ingress IPs and header replacement.
+Set PUBLIC_ORIGIN to the exact HTTPS URL without a trailing slash. Follow the password cutover above. Never set ADMIN_API_KEY. Forward the original Host. Forwarded headers are ignored by default. Login limits then share a bucket for clients behind the same proxy. Only enable proxy headers after verifying trusted ingress IPs and header replacement.
 
-1. Back up Postgres and reports. Pause submissions and drain workers. Deploy web first. Its pre-deploy command runs Alembic once. Verify revision 005, vector extension and /api/v1/health/ready before starting matching worker and dispatcher. Keep public access restricted during the switch.
-2. Register and verify the intended owner. Confirm their identity independently. In a trusted database shell run the following transaction with the actual address and verify one row before committing.
-
-```sql
-BEGIN;
-UPDATE accounts SET role='admin', epoch=epoch+1
-WHERE email='owner@example.invalid' AND verified_at IS NOT NULL AND NOT disabled
-RETURNING id, role;
--- COMMIT after checking the returned row, otherwise ROLLBACK.
-```
-
-3. Sign in again. Verify viewer restrictions, recovery, session revocation and Google linking. Submit a synthetic job, restart dispatcher and worker, and verify lease recovery without duplicate evidence. Test a disk restart. Publish only a validated offline fixture aggregate by atomic rename to /var/data/reports/latest.json on the web disk. Missing reports show as unevaluated. The disk limits scaling and can cause release downtime.
+1. Back up Postgres and reports. Pause submissions and drain workers. Deploy web first. Its pre-deploy command runs Alembic once. Verify revision 006, vector extension and /api/v1/health/ready before starting matching worker and dispatcher. Keep public access restricted during the switch.
+2. Follow password account administration above for first-owner setup.
+3. Sign in again. Verify viewer restrictions, recovery, session revocation and repeat sign-in. Submit a synthetic job, restart dispatcher and worker, and verify lease recovery without duplicate evidence. Test a disk restart. Publish only a validated offline fixture aggregate by atomic rename to /var/data/reports/latest.json on the web disk. Missing reports show as unevaluated. The disk limits scaling and can cause release downtime.
 4. To roll back, pause producers and consumers, restore matching prior production binaries, assets and pipeline settings together and retain the additive schema. Check readiness against the expected revision. Never expose a local-mode release publicly. If incompatible, keep traffic closed and restore a tested snapshot into a separate database, reconciling jobs and revocations before switching. Never downgrade over live data.
 
 ## YouTube discovery
@@ -125,3 +131,9 @@ Deploy the additive API before the UI. Preserve the dashboard CSP for images on 
 Locked installs, Ruff, mypy, frontend lint and build, isolated Python tests and 13 built-dashboard browser tests passed locally. Two authorized local searches were used. The first smoke script stopped because its Close selector matched hidden dialogs. The repeat targeted the active dialog. Multiple eligible cards now have regression coverage.
 
 The repeat returned ten matches with thumbnails, avatars, public views and embed eligibility. All twenty images loaded and all ten video and channel URL pairs matched their returned IDs. Chrome reported ERR_CONNECTION_RESET on direct navigation and received no successful player response. Intercepted tests confirm iframe creation, origin referrer and teardown. Keep release verification open until actual playback and destination navigation succeed on an approved network. Render has not been deployed or verified.
+
+### Password login verification
+
+Local migration to 006 and isolated preservation tests passed. A Chrome smoke test used FastAPI, PostgreSQL and Redis to register, reload, sign out and return with the same password. Before hosted rollout, check the actual passwordless account inventory, administrator recovery, HTTPS cookies, trusted origin and proxy limits on Render. No hosted deployment was performed.
+
+The optional recording script now needs DEMO_OPERATOR_EMAIL and DEMO_OPERATOR_PASSWORD supplied privately for an existing local operator. Keep them out of source control and clear them after recording.

@@ -1,18 +1,20 @@
 import { chromium, expect } from "@playwright/test";
-import { execFileSync } from "node:child_process";
 const baseURL = "http://127.0.0.1:8014";
 const folder = "docs/demo/";
+const email = process.env.DEMO_OPERATOR_EMAIL;
+const password = process.env.DEMO_OPERATOR_PASSWORD;
+if (!email || !password)
+	throw new Error(
+		"Set DEMO_OPERATOR_EMAIL and DEMO_OPERATOR_PASSWORD for a local demo operator",
+	);
+delete process.env.DEMO_OPERATOR_PASSWORD;
 const browser = await chromium.launch({ channel: "chrome" });
 try {
 	const auth = await browser.newContext({ baseURL });
-	const code = execFileSync(
-		".venv/bin/python",
-		["-m", "creatorlens.login", "operator"],
-		{ encoding: "utf8" },
-	).trim();
 	const login = await auth.newPage();
 	await login.goto("/");
-	await login.getByLabel("One-time code").fill(code);
+	await login.getByLabel("Email", { exact: true }).fill(email);
+	await login.getByLabel("Password", { exact: true }).fill(password);
 	await login.keyboard.press("Enter");
 	await login.getByText("Find creators").waitFor({ timeout: 5000 });
 	const storageState = await auth.storageState();
@@ -114,7 +116,7 @@ try {
 		await video.saveAs(folder + "walkthrough.webm");
 	}
 	await login.getByText("Sign out").click();
-	await login.getByLabel("One-time code").waitFor();
+	await login.getByLabel("Password").waitFor();
 	console.log("Browser smoke passed");
 } finally {
 	await browser.close();
