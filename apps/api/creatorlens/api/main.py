@@ -12,7 +12,9 @@ from redis.asyncio import Redis
 from redis.exceptions import RedisError
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+from .ingestions import install
 
 
 class Health(BaseModel):
@@ -33,6 +35,8 @@ class Failure(BaseModel):
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = Settings()
     engine = create_async_engine(str(settings.database_url), pool_pre_ping=True)
+    app.state.sessions = async_sessionmaker(engine)
+    app.state.admin = settings.admin_api_key
     try:
         async with Redis.from_url(str(settings.redis_url)) as redis:
 
@@ -49,6 +53,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="CreatorLens AI", lifespan=lifespan)
+install(app)
 
 
 @app.get("/api/v1/health/live")

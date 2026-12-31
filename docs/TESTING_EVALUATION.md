@@ -47,3 +47,17 @@ Small samples have high uncertainty. Report sample counts, failure cases and lim
 
 ## Release gate
 Clean install; migrations; fixture seed; tests pass; search works; denied data never returned; actual report generated; build succeeds; no secrets in diff. Record all failed or skipped checks.
+
+## Phase 1 isolated integration suite
+Use local Compose with an unused Redis database 14 and a fresh disposable database.
+Run the following from the repository root with the workspace synced. Create the
+database once. Tests persist synthetic jobs and data. Use a dedicated local instance.
+
+```bash
+docker compose exec -T postgres createdb -U creatorlens lens_phase1_test
+(
+  export DATABASE_URL="$(.venv/bin/python -c 'from creatorlens_core.config import Settings;print(str(Settings().database_url).rsplit("/",1)[0]+"/lens_phase1_test")')"
+  uv run --no-sync alembic upgrade head &&
+  RUN_INTEGRATION=1 RUN_INGESTION=1 RUN_DELIVERY=1 uv run --no-sync pytest -q
+)
+```

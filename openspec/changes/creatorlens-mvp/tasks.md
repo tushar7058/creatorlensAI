@@ -9,11 +9,11 @@ Start today with phases 0–1. Aim for a 3-day focused POC, but prioritize verif
 - [x] Run dependency/install, lint and test checks.
 
 ## Phase 1 — ingestion (4–6 hours)
-- [ ] Implement migrations, repository and policy models.
-- [ ] Generate 12 fictional creators, 60 content records and explicit fixture grants/denials.
-- [ ] Validate batch, implement stable identities, hash versions, rejects and counters.
-- [ ] Implement job/outbox, dispatcher, Celery worker lease/retry and status API.
-- [ ] Verify identical replay, changed record, conflict and duplicate processing.
+- [x] Implement migrations, repository and policy models.
+- [x] Generate 12 fictional creators, 60 content records and explicit fixture grants/denials.
+- [x] Validate batch, implement stable identities, hash versions, rejects and counters.
+- [x] Implement job/outbox, dispatcher, Celery worker lease/retry and status API.
+- [x] Verify identical replay, changed record, conflict and duplicate processing.
 
 ## Phase 2 — AI intelligence (3–5 hours)
 - [ ] Define extraction schema/provider interface and fixture provider.

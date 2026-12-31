@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import Field, PostgresDsn, RedisDsn, field_validator
+from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,6 +11,7 @@ class Settings(BaseSettings):
 
     app_env: Literal["local", "test"] = "local"
     model_mode: Literal["fixture"] = "fixture"
+    admin_api_key: SecretStr | None = Field(default=None, min_length=32, repr=False)
     database_url: PostgresDsn = Field(repr=False)
     redis_url: RedisDsn = Field(repr=False)
 

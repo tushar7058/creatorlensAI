@@ -1,0 +1,971 @@
+{
+  "schema_version": "1",
+  "dataset_id": "demo",
+  "data_class": "synthetic",
+  "creators": [
+    {
+      "external_creator_id": "creator_001",
+      "platform": "fixture",
+      "display_name": "Loop Finch",
+      "handle": "demo_1"
+    },
+    {
+      "external_creator_id": "creator_002",
+      "platform": "fixture",
+      "display_name": "Prompt Maple",
+      "handle": "demo_2"
+    },
+    {
+      "external_creator_id": "creator_003",
+      "platform": "fixture",
+      "display_name": "Code Koyal",
+      "handle": "demo_3"
+    },
+    {
+      "external_creator_id": "creator_004",
+      "platform": "fixture",
+      "display_name": "Mat Robin",
+      "handle": "demo_4"
+    },
+    {
+      "external_creator_id": "creator_005",
+      "platform": "fixture",
+      "display_name": "Trail Lark",
+      "handle": "demo_5"
+    },
+    {
+      "external_creator_id": "creator_006",
+      "platform": "fixture",
+      "display_name": "Court Plum",
+      "handle": "demo_6"
+    },
+    {
+      "external_creator_id": "creator_007",
+      "platform": "fixture",
+      "display_name": "Atlas Reed",
+      "handle": "demo_7"
+    },
+    {
+      "external_creator_id": "creator_008",
+      "platform": "fixture",
+      "display_name": "Map Iris",
+      "handle": "demo_8"
+    },
+    {
+      "external_creator_id": "creator_009",
+      "platform": "fixture",
+      "display_name": "Harbor Pine",
+      "handle": "demo_9"
+    },
+    {
+      "external_creator_id": "creator_010",
+      "platform": "fixture",
+      "display_name": "Pixel Fern",
+      "handle": "demo_10"
+    },
+    {
+      "external_creator_id": "creator_011",
+      "platform": "fixture",
+      "display_name": "Grid Dove",
+      "handle": "demo_11"
+    },
+    {
+      "external_creator_id": "creator_012",
+      "platform": "fixture",
+      "display_name": "Vector Wren",
+      "handle": "demo_12"
+    }
+  ],
+  "content": [
+    {
+      "external_creator_id": "creator_001",
+      "external_content_id": "post_1_1",
+      "content_type": "article",
+      "title": "Python for beginners · 1",
+      "text": "Python for beginners — Print a greeting.",
+      "source_uri": "https://example.invalid/demo/post_1_1",
+      "published_at": "2026-12-01T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_001",
+      "external_content_id": "post_1_2",
+      "content_type": "article",
+      "title": "Python for beginners · 2",
+      "text": "Python for beginners — Name a variable.",
+      "source_uri": "https://example.invalid/demo/post_1_2",
+      "published_at": "2026-12-02T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_001",
+      "external_content_id": "post_1_3",
+      "content_type": "article",
+      "title": "Python for beginners · 3",
+      "text": "Python for beginners — Loop over a list.",
+      "source_uri": "https://example.invalid/demo/post_1_3",
+      "published_at": "2026-12-03T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_001",
+      "external_content_id": "post_1_4",
+      "content_type": "article",
+      "title": "Python for beginners · 4",
+      "text": "Python for beginners — Define a function.",
+      "source_uri": "https://example.invalid/demo/post_1_4",
+      "published_at": "2026-12-04T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_001",
+      "external_content_id": "post_1_5",
+      "content_type": "article",
+      "title": "Python for beginners · 5",
+      "text": "Python for beginners — Read a CSV.",
+      "source_uri": "https://example.invalid/demo/post_1_5",
+      "published_at": "2026-12-05T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_002",
+      "external_content_id": "post_2_1",
+      "content_type": "article",
+      "title": "AI tools for students · 1",
+      "text": "AI tools for students — Compare generated summaries.",
+      "source_uri": "https://example.invalid/demo/post_2_1",
+      "published_at": "2026-12-01T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_002",
+      "external_content_id": "post_2_2",
+      "content_type": "article",
+      "title": "AI tools for students · 2",
+      "text": "AI tools for students — Check citations.",
+      "source_uri": "https://example.invalid/demo/post_2_2",
+      "published_at": "2026-12-02T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_002",
+      "external_content_id": "post_2_3",
+      "content_type": "article",
+      "title": "AI tools for students · 3",
+      "text": "AI tools for students — Draft flashcards.",
+      "source_uri": "https://example.invalid/demo/post_2_3",
+      "published_at": "2026-12-03T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_002",
+      "external_content_id": "post_2_4",
+      "content_type": "article",
+      "title": "AI tools for students · 4",
+      "text": "AI tools for students — Review Python code.",
+      "source_uri": "https://example.invalid/demo/post_2_4",
+      "published_at": "2026-12-04T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_002",
+      "external_content_id": "post_2_5",
+      "content_type": "article",
+      "title": "AI tools for students · 5",
+      "text": "AI tools for students — Flag missing evidence.",
+      "source_uri": "https://example.invalid/demo/post_2_5",
+      "published_at": "2026-12-05T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_003",
+      "external_content_id": "post_3_1",
+      "content_type": "article",
+      "title": "पाइथन की शुरुआत · 1",
+      "text": "पाइथन की शुरुआत — सूची बनाएं.",
+      "source_uri": "https://example.invalid/demo/post_3_1",
+      "published_at": "2026-12-01T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_003",
+      "external_content_id": "post_3_2",
+      "content_type": "article",
+      "title": "पाइथन की शुरुआत · 2",
+      "text": "पाइथन की शुरुआत — लूप चलाएं.",
+      "source_uri": "https://example.invalid/demo/post_3_2",
+      "published_at": "2026-12-02T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_003",
+      "external_content_id": "post_3_3",
+      "content_type": "article",
+      "title": "पाइथन की शुरुआत · 3",
+      "text": "पाइथन की शुरुआत — फ़ंक्शन लिखें.",
+      "source_uri": "https://example.invalid/demo/post_3_3",
+      "published_at": "2026-12-03T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_003",
+      "external_content_id": "post_3_4",
+      "content_type": "article",
+      "title": "पाइथन की शुरुआत · 4",
+      "text": "पाइथन की शुरुआत — गलती खोजें.",
+      "source_uri": "https://example.invalid/demo/post_3_4",
+      "published_at": "2026-12-04T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_003",
+      "external_content_id": "post_3_5",
+      "content_type": "article",
+      "title": "पाइथन की शुरुआत · 5",
+      "text": "पाइथन की शुरुआत — डेटा पढ़ें.",
+      "source_uri": "https://example.invalid/demo/post_3_5",
+      "published_at": "2026-12-05T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_004",
+      "external_content_id": "post_4_1",
+      "content_type": "article",
+      "title": "Studio filming · 1",
+      "text": "Studio filming — Frame a mat.",
+      "source_uri": "https://example.invalid/demo/post_4_1",
+      "published_at": "2026-12-01T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_004",
+      "external_content_id": "post_4_2",
+      "content_type": "article",
+      "title": "Studio filming · 2",
+      "text": "Studio filming — Place a tripod.",
+      "source_uri": "https://example.invalid/demo/post_4_2",
+      "published_at": "2026-12-02T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_004",
+      "external_content_id": "post_4_3",
+      "content_type": "article",
+      "title": "Studio filming · 3",
+      "text": "Studio filming — Record a timer.",
+      "source_uri": "https://example.invalid/demo/post_4_3",
+      "published_at": "2026-12-03T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_004",
+      "external_content_id": "post_4_4",
+      "content_type": "article",
+      "title": "Studio filming · 4",
+      "text": "Studio filming — Label a routine.",
+      "source_uri": "https://example.invalid/demo/post_4_4",
+      "published_at": "2026-12-04T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_004",
+      "external_content_id": "post_4_5",
+      "content_type": "article",
+      "title": "Studio filming · 5",
+      "text": "Studio filming — Add captions.",
+      "source_uri": "https://example.invalid/demo/post_4_5",
+      "published_at": "2026-12-05T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_005",
+      "external_content_id": "post_5_1",
+      "content_type": "article",
+      "title": "Running club · 1",
+      "text": "Running club — Map a route.",
+      "source_uri": "https://example.invalid/demo/post_5_1",
+      "published_at": "2026-12-01T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_005",
+      "external_content_id": "post_5_2",
+      "content_type": "article",
+      "title": "Running club · 2",
+      "text": "Running club — Label meeting points.",
+      "source_uri": "https://example.invalid/demo/post_5_2",
+      "published_at": "2026-12-02T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_005",
+      "external_content_id": "post_5_3",
+      "content_type": "article",
+      "title": "Running club · 3",
+      "text": "Running club — Plan a relay.",
+      "source_uri": "https://example.invalid/demo/post_5_3",
+      "published_at": "2026-12-03T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_005",
+      "external_content_id": "post_5_4",
+      "content_type": "article",
+      "title": "Running club · 4",
+      "text": "Running club — Pack a kit.",
+      "source_uri": "https://example.invalid/demo/post_5_4",
+      "published_at": "2026-12-04T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_005",
+      "external_content_id": "post_5_5",
+      "content_type": "article",
+      "title": "Running club · 5",
+      "text": "Running club — Film the finish.",
+      "source_uri": "https://example.invalid/demo/post_5_5",
+      "published_at": "2026-12-05T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_006",
+      "external_content_id": "post_6_1",
+      "content_type": "article",
+      "title": "Badminton basics · 1",
+      "text": "Badminton basics — Mark the court.",
+      "source_uri": "https://example.invalid/demo/post_6_1",
+      "published_at": "2026-12-01T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_006",
+      "external_content_id": "post_6_2",
+      "content_type": "article",
+      "title": "Badminton basics · 2",
+      "text": "Badminton basics — Count points.",
+      "source_uri": "https://example.invalid/demo/post_6_2",
+      "published_at": "2026-12-02T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_006",
+      "external_content_id": "post_6_3",
+      "content_type": "article",
+      "title": "Badminton basics · 3",
+      "text": "Badminton basics — Organize doubles.",
+      "source_uri": "https://example.invalid/demo/post_6_3",
+      "published_at": "2026-12-03T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_006",
+      "external_content_id": "post_6_4",
+      "content_type": "article",
+      "title": "Badminton basics · 4",
+      "text": "Badminton basics — Name the equipment.",
+      "source_uri": "https://example.invalid/demo/post_6_4",
+      "published_at": "2026-12-04T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_006",
+      "external_content_id": "post_6_5",
+      "content_type": "article",
+      "title": "Badminton basics · 5",
+      "text": "Badminton basics — Film a match.",
+      "source_uri": "https://example.invalid/demo/post_6_5",
+      "published_at": "2026-12-05T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_007",
+      "external_content_id": "post_7_1",
+      "content_type": "article",
+      "title": "Train travel · 1",
+      "text": "Train travel — Read a timetable.",
+      "source_uri": "https://example.invalid/demo/post_7_1",
+      "published_at": "2026-12-01T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_007",
+      "external_content_id": "post_7_2",
+      "content_type": "article",
+      "title": "Train travel · 2",
+      "text": "Train travel — Find a platform.",
+      "source_uri": "https://example.invalid/demo/post_7_2",
+      "published_at": "2026-12-02T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_007",
+      "external_content_id": "post_7_3",
+      "content_type": "article",
+      "title": "Train travel · 3",
+      "text": "Train travel — Compare fares.",
+      "source_uri": "https://example.invalid/demo/post_7_3",
+      "published_at": "2026-12-03T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_007",
+      "external_content_id": "post_7_4",
+      "content_type": "article",
+      "title": "Train travel · 4",
+      "text": "Train travel — Pack light.",
+      "source_uri": "https://example.invalid/demo/post_7_4",
+      "published_at": "2026-12-04T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_007",
+      "external_content_id": "post_7_5",
+      "content_type": "article",
+      "title": "Train travel · 5",
+      "text": "Train travel — Sketch a route.",
+      "source_uri": "https://example.invalid/demo/post_7_5",
+      "published_at": "2026-12-05T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_008",
+      "external_content_id": "post_8_1",
+      "content_type": "article",
+      "title": "शहर की यात्रा · 1",
+      "text": "शहर की यात्रा — नक्शा पढ़ें.",
+      "source_uri": "https://example.invalid/demo/post_8_1",
+      "published_at": "2026-12-01T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_008",
+      "external_content_id": "post_8_2",
+      "content_type": "article",
+      "title": "शहर की यात्रा · 2",
+      "text": "शहर की यात्रा — रेल समय देखें.",
+      "source_uri": "https://example.invalid/demo/post_8_2",
+      "published_at": "2026-12-02T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_008",
+      "external_content_id": "post_8_3",
+      "content_type": "article",
+      "title": "शहर की यात्रा · 3",
+      "text": "शहर की यात्रा — संग्रहालय खोजें.",
+      "source_uri": "https://example.invalid/demo/post_8_3",
+      "published_at": "2026-12-03T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_008",
+      "external_content_id": "post_8_4",
+      "content_type": "article",
+      "title": "शहर की यात्रा · 4",
+      "text": "शहर की यात्रा — टिकट लें.",
+      "source_uri": "https://example.invalid/demo/post_8_4",
+      "published_at": "2026-12-04T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_008",
+      "external_content_id": "post_8_5",
+      "content_type": "article",
+      "title": "शहर की यात्रा · 5",
+      "text": "शहर की यात्रा — यात्रा लिखें.",
+      "source_uri": "https://example.invalid/demo/post_8_5",
+      "published_at": "2026-12-05T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_009",
+      "external_content_id": "post_9_1",
+      "content_type": "article",
+      "title": "Travel photography · 1",
+      "text": "Travel photography — Frame a harbor.",
+      "source_uri": "https://example.invalid/demo/post_9_1",
+      "published_at": "2026-12-01T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_009",
+      "external_content_id": "post_9_2",
+      "content_type": "article",
+      "title": "Travel photography · 2",
+      "text": "Travel photography — Capture a market.",
+      "source_uri": "https://example.invalid/demo/post_9_2",
+      "published_at": "2026-12-02T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_009",
+      "external_content_id": "post_9_3",
+      "content_type": "article",
+      "title": "Travel photography · 3",
+      "text": "Travel photography — Plan a photo walk.",
+      "source_uri": "https://example.invalid/demo/post_9_3",
+      "published_at": "2026-12-03T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_009",
+      "external_content_id": "post_9_4",
+      "content_type": "article",
+      "title": "Travel photography · 4",
+      "text": "Travel photography — Edit a skyline.",
+      "source_uri": "https://example.invalid/demo/post_9_4",
+      "published_at": "2026-12-04T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_009",
+      "external_content_id": "post_9_5",
+      "content_type": "article",
+      "title": "Travel photography · 5",
+      "text": "Travel photography — Caption a journal.",
+      "source_uri": "https://example.invalid/demo/post_9_5",
+      "published_at": "2026-12-05T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_010",
+      "external_content_id": "post_10_1",
+      "content_type": "article",
+      "title": "Interface design · 1",
+      "text": "Interface design — Choose type.",
+      "source_uri": "https://example.invalid/demo/post_10_1",
+      "published_at": "2026-12-01T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_010",
+      "external_content_id": "post_10_2",
+      "content_type": "article",
+      "title": "Interface design · 2",
+      "text": "Interface design — Check contrast.",
+      "source_uri": "https://example.invalid/demo/post_10_2",
+      "published_at": "2026-12-02T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_010",
+      "external_content_id": "post_10_3",
+      "content_type": "article",
+      "title": "Interface design · 3",
+      "text": "Interface design — Draw a button.",
+      "source_uri": "https://example.invalid/demo/post_10_3",
+      "published_at": "2026-12-03T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_010",
+      "external_content_id": "post_10_4",
+      "content_type": "article",
+      "title": "Interface design · 4",
+      "text": "Interface design — Test focus.",
+      "source_uri": "https://example.invalid/demo/post_10_4",
+      "published_at": "2026-12-04T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_010",
+      "external_content_id": "post_10_5",
+      "content_type": "article",
+      "title": "Interface design · 5",
+      "text": "Interface design — Label a form.",
+      "source_uri": "https://example.invalid/demo/post_10_5",
+      "published_at": "2026-12-05T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_011",
+      "external_content_id": "post_11_1",
+      "content_type": "article",
+      "title": "Poster design · 1",
+      "text": "Poster design — Build a grid.",
+      "source_uri": "https://example.invalid/demo/post_11_1",
+      "published_at": "2026-12-01T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_011",
+      "external_content_id": "post_11_2",
+      "content_type": "article",
+      "title": "Poster design · 2",
+      "text": "Poster design — Pick colors.",
+      "source_uri": "https://example.invalid/demo/post_11_2",
+      "published_at": "2026-12-02T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_011",
+      "external_content_id": "post_11_3",
+      "content_type": "article",
+      "title": "Poster design · 3",
+      "text": "Poster design — Crop a photo.",
+      "source_uri": "https://example.invalid/demo/post_11_3",
+      "published_at": "2026-12-03T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_011",
+      "external_content_id": "post_11_4",
+      "content_type": "article",
+      "title": "Poster design · 4",
+      "text": "Poster design — Set a headline.",
+      "source_uri": "https://example.invalid/demo/post_11_4",
+      "published_at": "2026-12-04T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_011",
+      "external_content_id": "post_11_5",
+      "content_type": "article",
+      "title": "Poster design · 5",
+      "text": "Poster design — Export for print.",
+      "source_uri": "https://example.invalid/demo/post_11_5",
+      "published_at": "2026-12-05T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_012",
+      "external_content_id": "post_12_1",
+      "content_type": "article",
+      "title": "Python graphics · 1",
+      "text": "Python graphics — Draw a square.",
+      "source_uri": "https://example.invalid/demo/post_12_1",
+      "published_at": "2026-12-01T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_012",
+      "external_content_id": "post_12_2",
+      "content_type": "article",
+      "title": "Python graphics · 2",
+      "text": "Python graphics — Rotate a shape.",
+      "source_uri": "https://example.invalid/demo/post_12_2",
+      "published_at": "2026-12-02T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_012",
+      "external_content_id": "post_12_3",
+      "content_type": "article",
+      "title": "Python graphics · 3",
+      "text": "Python graphics — Plot a route.",
+      "source_uri": "https://example.invalid/demo/post_12_3",
+      "published_at": "2026-12-03T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_012",
+      "external_content_id": "post_12_4",
+      "content_type": "article",
+      "title": "Python graphics · 4",
+      "text": "Python graphics — Build a palette.",
+      "source_uri": "https://example.invalid/demo/post_12_4",
+      "published_at": "2026-12-04T00:00:00Z",
+      "license": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_012",
+      "external_content_id": "post_12_5",
+      "content_type": "article",
+      "title": "Python graphics · 5",
+      "text": "Python graphics — Render a chart.",
+      "source_uri": "https://example.invalid/demo/post_12_5",
+      "published_at": "2026-12-05T00:00:00Z",
+      "license": "synthetic_demo"
+    }
+  ],
+  "policies": [
+    {
+      "external_creator_id": "creator_001",
+      "purpose": "store_content",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_001",
+      "purpose": "model_analysis",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_001",
+      "purpose": "discovery",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_001",
+      "purpose": "disclose_evidence",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_002",
+      "purpose": "store_content",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_002",
+      "purpose": "model_analysis",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_002",
+      "purpose": "discovery",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_002",
+      "purpose": "disclose_evidence",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_003",
+      "purpose": "store_content",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_003",
+      "purpose": "model_analysis",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_003",
+      "purpose": "discovery",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_003",
+      "purpose": "disclose_evidence",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_004",
+      "purpose": "store_content",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_004",
+      "purpose": "model_analysis",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_004",
+      "purpose": "discovery",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_004",
+      "purpose": "disclose_evidence",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_005",
+      "purpose": "store_content",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_005",
+      "purpose": "model_analysis",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_005",
+      "purpose": "discovery",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_005",
+      "purpose": "disclose_evidence",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_006",
+      "purpose": "store_content",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_006",
+      "purpose": "model_analysis",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_006",
+      "purpose": "discovery",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_006",
+      "purpose": "disclose_evidence",
+      "allowed": false,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_007",
+      "purpose": "store_content",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_007",
+      "purpose": "model_analysis",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_007",
+      "purpose": "discovery",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_007",
+      "purpose": "disclose_evidence",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_008",
+      "purpose": "store_content",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_008",
+      "purpose": "model_analysis",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_008",
+      "purpose": "discovery",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_008",
+      "purpose": "disclose_evidence",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_009",
+      "purpose": "store_content",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_009",
+      "purpose": "model_analysis",
+      "allowed": false,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_009",
+      "purpose": "discovery",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_009",
+      "purpose": "disclose_evidence",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_010",
+      "purpose": "store_content",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_010",
+      "purpose": "model_analysis",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_010",
+      "purpose": "discovery",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_010",
+      "purpose": "disclose_evidence",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_011",
+      "purpose": "store_content",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_011",
+      "purpose": "model_analysis",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_011",
+      "purpose": "discovery",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_011",
+      "purpose": "disclose_evidence",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_012",
+      "purpose": "store_content",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_012",
+      "purpose": "model_analysis",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_012",
+      "purpose": "discovery",
+      "allowed": false,
+      "basis": "synthetic_demo"
+    },
+    {
+      "external_creator_id": "creator_012",
+      "purpose": "disclose_evidence",
+      "allowed": true,
+      "basis": "synthetic_demo"
+    }
+  ]
+}

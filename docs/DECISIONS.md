@@ -31,3 +31,19 @@ Both services bind to loopback. Readiness checks both with a shared three-second
 budget so broker failures take the API out of readiness even if SQL still works.
 Liveness stays independent. Verified with Compose and FastAPI TestClient on macOS.
 Linux verification is configured in CI and remains pending.
+
+## ADR-011 · 2026-12-31 · Fixture ingestion
+Use one atomic batch transaction and a PostgreSQL advisory lock for the small
+registered corpus. This serializes fixture writes and bounds the supported batch
+to 1000 items. Current version pointers determine eligibility. Synthetic creator
+grants seed once. Replays never restore revoked policies. The database controls
+subsequent grants and item overrides. Changed manifest policies require explicit
+review before reuse. No external content or analysis is enabled.
+
+Commit job and outbox together. The dispatcher reserves for 60 seconds before
+publishing only the job ID. Unacknowledged reservations can publish again up to
+eight times. A row lock and attempt number protect a 90-second worker lease.
+Retry after five seconds with at most three claims. Completion closes the outbox
+in the same transaction as content changes. A changed corpus fails closed.
+The isolated suite exercises replay, lease expiry, duplicate delivery, conflicts
+and a real worker. Broker outage duration, capacity and hosted CI remain unverified.

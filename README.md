@@ -6,7 +6,7 @@ An independent, evidence-grounded creator intelligence and discovery POC, inspir
 
 Demonstrate a reliable data backbone that ingests authorized creator content, normalizes and deduplicates it, extracts structured insights with an LLM, indexes evidence in PostgreSQL/pgvector, and retrieves creators relevant to a natural-language campaign brief. Every substantive recommendation must be supported by identifiable evidence and permitted by policy.
 
-## Local API (Phase 0)
+## Local API and fixture ingestion
 
 Install uv, Docker with Compose, and OpenSSL. From the project root run
 
@@ -15,7 +15,9 @@ umask 077
 test -e .env || sed "s/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env.example > .env
 uv sync --locked --all-packages
 docker compose up -d --wait
+uv run --no-sync alembic upgrade head
 RUN_INTEGRATION=1 uv run --no-sync pytest -q
+export ADMIN_API_KEY="$(openssl rand -hex 32)"
 uv run --no-sync uvicorn creatorlens.api.main:app --reload
 ```
 
@@ -24,7 +26,21 @@ Postgres uses loopback port 55432 and Redis uses 6379. Keep the generated .env f
 Stop Uvicorn with Ctrl+C and use `docker compose down` to stop services while retaining data.
 Run `uv run --no-sync pytest -q` for offline tests. See [.github/workflows/ci.yml](.github/workflows/ci.yml) for lint and type checks.
 
-Only the health API is runnable. The worker package is reserved for Phase 1.
+The API requires X-API-Key for submissions and job status. Set ADMIN_API_KEY
+in your local .env for a stable key or use the temporary export above. Keep it server-side.
+Run the following commands in separate terminals at the workspace root. The first two
+stay running. The final command queues the synthetic corpus and prints the job UUID.
+
+```bash
+uv run --no-sync celery -A creatorlens_worker.app worker --loglevel=INFO --concurrency=1
+uv run --no-sync python -m creatorlens_worker.app
+uv run --no-sync python -m creatorlens.cli seed --dataset fixtures/demo
+```
+
+Use GET /api/v1/ingestions/{job_id} with the same API key. A fresh seed job
+on unchanged data should report 60 unchanged items. See [API contracts](docs/API_CONTRACTS.md)
+and [isolated tests](docs/TESTING_EVALUATION.md). Enrichment and search are future phases.
+
 See the [product specification](docs/PRODUCT_SPEC.md), [architecture](docs/ARCHITECTURE.md) and [implementation checklist](openspec/changes/creatorlens-mvp/tasks.md).
 
 ## Target MVP
@@ -35,22 +51,6 @@ See the [product specification](docs/PRODUCT_SPEC.md), [architecture](docs/ARCHI
 - Hybrid SQL + vector retrieval, deterministic policy filtering, source-linked explanations.
 - A minimal React UI: discovery, creator evidence, ingestion jobs and evaluation summary.
 - Tests, CI, structured logs, benchmark artifacts and a documented deployment.
-
-## Planned local commands
-
-Later phases add the following commands after local setup.
-
-```bash
-uv run alembic upgrade head
-uv run pytest
-uv run python -m creatorlens.cli seed --dataset fixtures/demo
-uv run uvicorn creatorlens.api.main:app --reload
-uv run celery -A creatorlens_worker.app worker --loglevel=INFO
-# In apps/web, after installing dependencies:
-npm run dev
-```
-
-Use Python 3.12+ initially; prefer 3.14 only after the complete dependency set passes CI. Start with the smallest working vertical slice. Never put API keys or real creator content without authorization in the repository.
 
 ## Proposed stack
 
