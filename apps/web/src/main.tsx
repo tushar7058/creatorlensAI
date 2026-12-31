@@ -7,17 +7,26 @@ import { Research } from "./research";
 import "./style.css";
 
 import { Account, type Session } from "./account";
+import { YouTube } from "./youtube";
 function App() {
 	const [session, set] = useState<Session | null | undefined>();
+	const [available, enable] = useState(false);
+	const [youtube, select] = useState(false);
 	const [prod, configure] = useState<boolean>();
 	const [error, fail] = useState("");
 	const [path, go] = useState(location.pathname);
 	useEffect(() => {
-		const clear = () => set(null);
+		const clear = () => {
+			set(null);
+			select(false);
+		};
 		const pop = () => go(location.pathname);
 		const check = () => api<Session>("session").then(set).catch(clear);
-		api<{ production: boolean }>("session/options")
-			.then((v) => configure(v.production))
+		api<{ production: boolean; youtube: boolean }>("session/options")
+			.then((v) => {
+				configure(v.production);
+				enable(v.youtube);
+			})
 			.catch(() => fail("Cannot load sign-in options. Reload to retry."));
 		check();
 		const timer = setInterval(check, 30000);
@@ -30,6 +39,7 @@ function App() {
 		};
 	}, []);
 	function navigate(url: string) {
+		select(false);
 		history.pushState(null, "", url);
 		go(url);
 		window.scrollTo(0, 0);
@@ -41,9 +51,11 @@ function App() {
 				<strong>
 					<b>◉</b> CreatorLens
 				</strong>
-				<span className="badge">
-					Synthetic · {session?.mode === "live" ? "Live AI" : "Fixture"}
-				</span>
+				{!(youtube && path === "/" && session) && (
+					<span className="badge">
+						Synthetic · {session?.mode === "live" ? "Live AI" : "Fixture"}
+					</span>
+				)}
 				{session && (
 					<>
 						<nav>
@@ -140,11 +152,35 @@ function App() {
 				) : operator && path === "/jobs" ? (
 					<Jobs />
 				) : (
-					<Research
-						live={session.mode === "live"}
-						path={path}
-						navigate={navigate}
-					/>
+					<>
+						{path === "/" && (
+							<fieldset className="sources" aria-label="Discovery source">
+								<button
+									type="button"
+									aria-pressed={!youtube}
+									onClick={() => select(false)}
+								>
+									Local
+								</button>
+								<button
+									type="button"
+									aria-pressed={youtube}
+									onClick={() => select(true)}
+								>
+									YouTube
+								</button>
+							</fieldset>
+						)}
+						{youtube && path === "/" ? (
+							<YouTube available={available} />
+						) : (
+							<Research
+								live={session.mode === "live"}
+								path={path}
+								navigate={navigate}
+							/>
+						)}
+					</>
 				)}
 			</main>
 		</>

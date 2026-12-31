@@ -57,11 +57,16 @@ async def authenticate(request: Request, viewer: bool = False) -> None:
 
 
 class ProtectedRoute(APIRoute):
+    session_only = False
+
     def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
         handler = super().get_route_handler()
 
         async def guarded(request: Request) -> Response:
-            await authenticate(request, isinstance(self, DiscoveryRoute))
+            if self.session_only:
+                await session(request)
+            else:
+                await authenticate(request, isinstance(self, DiscoveryRoute))
             if request.method == "POST":
                 size = 0
                 chunks: list[bytes] = []

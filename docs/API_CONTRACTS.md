@@ -144,3 +144,9 @@ All paths below are under /api/v1. Use the configured HTTPS host and same-origin
 | POST auth/role | Admin sends email, role and disabled for another account. Revokes prior sessions |
 
 Verified accounts start as viewers with discovery access. Operators can also manage ingestion and read fixture evaluation. Administrators can change access. Production rejects local codes and demo keys. POST discovery/search accepts optional boolean allow_google_embedding, default false. Live requests without authorization use lexical retrieval with a notice or return 503 when vectors are mandatory. Fixture reports remain synthetic regardless of current AI mode.
+
+## YouTube discovery
+
+GET /api/v1/session/options includes youtube, a boolean indicating key configuration only. POST /api/v1/discovery/youtube requires a current dashboard session, Origin and X-Dashboard header even locally. Demo keys alone are rejected. Send only {"query":"Python tutorial"} with 1–200 trimmed characters within 4096 bytes. A successful no-store response includes source "youtube", observed_at and items in provider order. Each item has video_id, title, channel_id, channel_title, published_at, video_url and channel_url. Timestamps include a time zone. An empty list indicates no matches.
+
+Standard errors include request IDs. Expect 401/403 for access, 413 for size, 422 for invalid input, 429 RATE_LIMITED or YOUTUBE_QUOTA_EXCEEDED, 502 YOUTUBE_UNAVAILABLE for invalid upstream responses or rejected keys, 503 YOUTUBE_DISABLED or DEPENDENCY_UNAVAILABLE and 504 YOUTUBE_TIMEOUT. No automatic retries.

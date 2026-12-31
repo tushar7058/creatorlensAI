@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
-from . import accounts, google
+from . import accounts, google, youtube
 from .discovery import router as discovery_router
 from .ingestions import install
 from .reports import router as reports_router
@@ -97,6 +97,7 @@ app = FastAPI(title="CreatorLens AI", lifespan=lifespan)
 install(app)
 app.include_router(accounts.router)
 app.include_router(google.router)
+app.include_router(youtube.router)
 
 
 @app.middleware("http")

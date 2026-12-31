@@ -103,3 +103,13 @@ RETURNING id, role;
 
 3. Sign in again. Verify viewer restrictions, recovery, session revocation and Google linking. Submit a synthetic job, restart dispatcher and worker, and verify lease recovery without duplicate evidence. Test a disk restart. Publish only a validated offline fixture aggregate by atomic rename to /var/data/reports/latest.json on the web disk. Missing reports show as unevaluated. The disk limits scaling and can cause release downtime.
 4. To roll back, pause producers and consumers, restore matching prior production binaries, assets and pipeline settings together and retain the additive schema. Check readiness against the expected revision. Never expose a local-mode release publicly. If incompatible, keep traffic closed and restore a tested snapshot into a separate database, reconciling jobs and revocations before switching. Never downgrade over live data.
+
+## YouTube discovery
+
+Enable YouTube Data API v3 in the approved Google project. Restrict the key to that API and to verified server egress addresses where available. Add YOUTUBE_API_KEY as an optional Render web environment secret manually. Keep it out of the blueprint, workers, Vite and logs. Leave request-body and outbound URL logging disabled. Verify the [branding rules](https://developers.google.com/youtube/terms/branding-guidelines), [developer policies](https://developers.google.com/youtube/terms/developer-policies), public privacy notice and user acceptance of YouTube terms before release.
+
+Set YOUTUBE_DAILY_SEARCH_LIMIT to a positive integer within the project's remaining daily search allocation, allowing for other clients. Default 80. Share Redis across replicas. Each submission reserves one attempt until Pacific midnight, including failed calls. Redis resets can lose counts. Google enforces its own quotas. Check one authorized public query and attribution links after deployment. Remove the secret and restart web to disable without affecting local discovery. No database changes.
+
+### Phase 6 verification record
+
+Local verification passed 59 Python tests, eight browser tests, static checks and the production build. One approved viewer search for “Python tutorial” returned HTTP 200 and ten videos. All video and channel links matched the returned IDs. Direct HEAD checks for the first video and channel were inconclusive. Confirm destination navigation in a browser before release. Render deployment, hosted quotas and hosted privacy configuration remain unverified.

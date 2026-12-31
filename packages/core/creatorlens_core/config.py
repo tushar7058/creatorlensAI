@@ -46,6 +46,8 @@ class Settings(BaseSettings):
     google_client_secret: SecretStr | None = None
     mail_api_key: SecretStr | None = None
     mail_from: str = ""
+    youtube_api_key: SecretStr | None = Field(default=None, repr=False)
+    youtube_daily_search_limit: int = Field(default=80, ge=1)
     google_api_key: SecretStr | None = None
     groq_api_key: SecretStr | None = None
     extractor: Literal["gemini", "groq"] = "gemini"

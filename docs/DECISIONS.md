@@ -96,3 +96,7 @@ The explicit retry callback and Chrome regression test now cover that failure.
 ## Phase 5 — live processing and Render
 
 Use explicit destination grants and separate query consent. Version pipeline work by model settings and grants so a newly authorized backfill can run after a denial. Keep Google vectors in dimension-checked spaces alongside historical fixtures. Use Google OIDC or verified passwords with Resend delivery, PostgreSQL account epochs and Redis sessions. Role changes require fresh sign-in. Run one Render web instance with a persistent reports disk and independent worker and dispatcher processes. Live provider, identity, mail and hosted smoke checks remain release gates.
+
+## YouTube discovery
+
+A separate session-only keyword form protects local campaign briefs and preserves YouTube search order, repeated channels and attribution. Public metadata access grants no AI processing rights. Do not persist results, join them into local rankings or enqueue enrichment. Reserve quota before dispatch even if the user navigates away. Use the [official icon](https://developers.google.com/static/site-assets/logo-youtube.svg) unmodified and linked to YouTube.

@@ -141,3 +141,86 @@ test("production verification and password login", async ({ page }) => {
 	await page.getByRole("button", { name: "Sign in", exact: true }).click();
 	await expect(page.getByText("Account", { exact: true })).toBeVisible();
 });
+
+test("YouTube discovery keeps briefs private and handles failures", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 375, height: 800 });
+	await page.route("**/session/options", (r) =>
+		r.fulfill({ json: { youtube: true, production: false } }),
+	);
+	let count = 0;
+	await page.route("**/discovery/youtube", (r) => {
+		expect(r.request().postDataJSON()).toEqual({ query: "tutorial" });
+		const status = [429, 502, 200, 200][count++];
+		return r.fulfill({
+			status,
+			json: {
+				observed_at: "2026-01-01T00:00:00Z",
+				items:
+					count === 4
+						? [
+								{
+									video_id: "a",
+									title: "Example video",
+									channel_title: "Sample creator",
+									video_url: "https://www.youtube.com/watch?v=abcdefghijk",
+									channel_url: "https://www.youtube.com/channel/example",
+									published_at: "2024-01-01T00:00:00Z",
+								},
+							]
+						: [],
+			},
+		});
+	});
+	await page.goto("/");
+	await page.getByLabel("Campaign brief").fill("private");
+	await page
+		.getByRole("button", { name: "YouTube", exact: true })
+		.press("Enter");
+	await expect(page.getByText(/keywords to Google/)).toBeVisible();
+	const field = page.getByLabel("YouTube keywords");
+	await expect(field).toHaveValue("");
+	await field.fill("tutorial");
+	expect(count).toBe(0);
+	for (const text of [
+		/search limit/i,
+		/unavailable/i,
+		/no YouTube videos/i,
+		/Sample creator/,
+	]) {
+		await field.press("Enter");
+		await expect(page.getByText(text)).toBeVisible();
+	}
+	await expect(
+		page.getByRole("link", { name: "Example video" }),
+	).toHaveAttribute("href", "https://www.youtube.com/watch?v=abcdefghijk");
+	expect(
+		await page.evaluate(() => document.documentElement.scrollWidth),
+	).toBeLessThanOrEqual(375);
+	await page.route("**/session/logout", (r) =>
+		r.fulfill({ json: { ok: true } }),
+	);
+	await page.getByText("Sign out").click();
+	await expect(page.getByText("Sample creator")).toHaveCount(0);
+});
+test("YouTube switch cancels stale results", async ({ page }) => {
+	await page.route("**/session/options", (r) =>
+		r.fulfill({ json: { youtube: true, production: false } }),
+	);
+	await page.route("**/discovery/youtube", async (r) => {
+		await page.getByRole("button", { name: "Local", exact: true }).click();
+		await r.fulfill({ json: { items: [] } });
+	});
+	await page.goto("/");
+	await page.getByRole("button", { name: "YouTube", exact: true }).click();
+	await page.getByLabel("YouTube keywords").fill("topic");
+	await page.getByLabel("YouTube keywords").press("Enter");
+	await expect(page.getByLabel("Campaign brief")).toBeVisible();
+	await expect(page.getByText(/no YouTube videos/i)).toHaveCount(0);
+});
+test("disabled YouTube service", async ({ page }) => {
+	await page.goto("/");
+	await page.getByRole("button", { name: "YouTube", exact: true }).click();
+	await expect(page.getByText(/not configured/i)).toBeVisible();
+});

@@ -156,4 +156,7 @@ async def establish(
 
 @router.get("/options")
 async def options(request: Request) -> dict[str, bool]:
-    return {"production": request.app.state.settings.app_env == "production"}
+    return {
+        "production": request.app.state.settings.app_env == "production",
+        "youtube": bool(request.app.state.settings.youtube_api_key),
+    }
