@@ -97,11 +97,11 @@ curl -fsS -H "X-API-Key: $ADMIN_API_KEY" "http://127.0.0.1:8000/api/v1/creators/
 - Schema-validated LLM extraction with a deterministic fixture provider for offline tests.
 - Hybrid SQL + vector retrieval, deterministic policy filtering, source-linked explanations.
 - A minimal React UI: discovery, creator evidence, ingestion jobs and evaluation summary.
-- Tests, CI, structured logs, benchmark artifacts and a documented deployment.
+- Tests, structured logs, benchmark artifacts and a documented deployment.
 
 ## Proposed stack
 
-Python, uv, FastAPI, async SQLAlchemy, Pydantic, Alembic, PostgreSQL/pgvector, Redis, Celery, Gemini (optional live adapter), a configurable embedding provider, LangGraph (after deterministic retrieval works), React/Vite, Pytest, OpenTelemetry or structured logging, Docker and GCP.
+Python, uv, FastAPI, async SQLAlchemy, Pydantic, Alembic, PostgreSQL/pgvector, Redis, Celery, Gemini or Groq, Google embeddings, React/Vite, Pytest, Docker and Render.
 
 ## Working principle
 
@@ -140,3 +140,14 @@ For development, npm --prefix apps/web run dev serves 127.0.0.1:5173 and
 proxies /api to the server on port 8000. The development server is local only.
 The checked-in Actions workflow remains disabled. Follow the local checks in
 [testing](docs/TESTING_EVALUATION.md).
+
+## Phase 5 production setup
+
+Follow the [Render release guide](docs/DEPLOYMENT.md#phase-5-on-render) for authentication, owner bootstrap, durable fixture reports and rollback. Production sign-in works independently of AI mode. Keep all secrets server-side. The [blueprint](render.yaml) starts in fixture mode and requires manual deployment.
+
+### Live text and semantic retrieval
+
+1. Agree on cost limits, permitted data and destinations before enabling live calls. Choose available model IDs with JSON generation support and a Google embedding model supporting retrieval task types and the chosen output dimension. Copy the live options from .env.example to the service environment. Use identical MODEL_MODE=live, EXTRACTOR, model IDs, EMBEDDING_REVISION, EMBEDDING_DIMENSION, fallback and grant settings across web, worker and dispatcher. Update the blueprint values for live releases. Use a new revision whenever embedding behavior changes.
+2. Supply GOOGLE_API_KEY to web and worker. Choose EXTRACTOR=gemini with GEMINI_MODEL or EXTRACTOR=groq with GROQ_MODEL. Only set GROQ_FALLBACK=true for approved transient Gemini failures. Groq use requires GROQ_API_KEY on the worker. Google handles embeddings in both cases.
+3. After approval, obtain the exact manifest digest with `shasum -a 256 fixtures/demo/manifest.json`. Set GOOGLE_CORPUS_SHA256 and, only when separately authorized, GROQ_CORPUS_SHA256. Blank grants deny transmission. These grants apply only to matching synthetic articles with current permissions. Search briefs require both ALLOW_QUERY_EMBEDDING=true and explicit request consent.
+4. In the worker environment run `uv run --no-sync python -m creatorlens_intelligence.live` for model metadata checks. Before release verify the returned dimension and evidence on a separately authorized, budgeted sample. Run `uv run --no-sync python -m creatorlens_db.enrichment` to queue backfill. Check successful work, skipped permissions and compatible vector coverage before opening traffic. Restore the prior complete configuration for rollback and refresh profiles. Keep existing vectors.

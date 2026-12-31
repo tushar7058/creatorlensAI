@@ -6,15 +6,19 @@ import { Jobs } from "./jobs";
 import { Research } from "./research";
 import "./style.css";
 
-type Session = { role: "viewer" | "operator" };
+import { Account, type Session } from "./account";
 function App() {
 	const [session, set] = useState<Session | null | undefined>();
+	const [prod, configure] = useState<boolean>();
 	const [error, fail] = useState("");
 	const [path, go] = useState(location.pathname);
 	useEffect(() => {
 		const clear = () => set(null);
 		const pop = () => go(location.pathname);
 		const check = () => api<Session>("session").then(set).catch(clear);
+		api<{ production: boolean }>("session/options")
+			.then((v) => configure(v.production))
+			.catch(() => fail("Cannot load sign-in options. Reload to retry."));
 		check();
 		const timer = setInterval(check, 30000);
 		window.addEventListener("expired", clear);
@@ -30,14 +34,16 @@ function App() {
 		go(url);
 		window.scrollTo(0, 0);
 	}
-	const operator = session?.role === "operator";
+	const operator = session?.role === "operator" || session?.role === "admin";
 	return (
 		<>
 			<header>
 				<strong>
 					<b>◉</b> CreatorLens
 				</strong>
-				<span className="badge">Synthetic · Fixture</span>
+				<span className="badge">
+					Synthetic · {session?.mode === "live" ? "Live AI" : "Fixture"}
+				</span>
 				{session && (
 					<>
 						<nav>
@@ -82,8 +88,13 @@ function App() {
 				)}
 			</header>
 			<main>
-				{session === undefined ? (
+				{prod && session && <Account session={session} set={set} />}
+				{prod === undefined ? (
+					error || "Loading…"
+				) : session === undefined ? (
 					"Checking session…"
+				) : !session && prod ? (
+					<Account session={null} set={set} />
 				) : !session ? (
 					<section className="login">
 						<small>RESEARCH WORKSPACE</small>
@@ -129,7 +140,11 @@ function App() {
 				) : operator && path === "/jobs" ? (
 					<Jobs />
 				) : (
-					<Research path={path} navigate={navigate} />
+					<Research
+						live={session.mode === "live"}
+						path={path}
+						navigate={navigate}
+					/>
 				)}
 			</main>
 		</>

@@ -8,6 +8,8 @@ from .api.sessions import Role, issue
 
 
 async def main(role: Role) -> None:
+    if Settings().app_env == "production":
+        raise SystemExit("Demo login disabled")
     async with Redis.from_url(str(Settings().redis_url)) as cache:
         print(await issue(cache, role))
 

@@ -31,12 +31,16 @@ class Filters(Strict):
 
 
 class Brief(Strict):
+    allow_google_embedding: bool = False
     query: str = Field(min_length=1, max_length=500, pattern=r"^[^\x00]+$")
     filters: Filters = Field(default_factory=Filters)
     top_k: int = Field(default=5, ge=1, le=20)
 
 
 class Citation(Strict):
+    provider: str = "fixture"
+    model: str = ""
+    fallback: bool = False
     evidence_id: str
     content_id: UUID
     version_id: UUID
@@ -53,7 +57,7 @@ class Creator(Strict):
 
 class Detail(Creator):
     request_id: UUID
-    provider_mode: Literal["fixture"] = "fixture"
+    provider_mode: Literal["fixture", "live"] = "fixture"
     topics: list[str]
     languages: list[str]
     formats: list[str]
@@ -68,7 +72,7 @@ class Match(Creator):
 
 class SearchResponse(Strict):
     request_id: UUID
-    provider_mode: Literal["fixture"] = "fixture"
+    provider_mode: Literal["fixture", "live"] = "fixture"
     retrieval_mode: Literal["hybrid", "lexical"]
     applied_filters: Filters
     results: list[Match]

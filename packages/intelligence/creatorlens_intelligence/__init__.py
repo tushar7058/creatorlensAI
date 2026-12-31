@@ -49,7 +49,7 @@ class Language(Strict):
 
 
 class Output(Strict):
-    mode: Literal["fixture"]
+    mode: Literal["fixture", "live"]
     schema_version: Literal["1"]
     topics: list[Claim] = Field(max_length=8)
     languages: list[Language] = Field(max_length=8)
@@ -101,10 +101,28 @@ def provider(mode: str) -> Provider:
     return Fixture()
 
 
-def validate(raw: str, source: str) -> Output:
+def validate(raw: str, source: str, mode: str = "fixture") -> Output:
     if len(raw) > 16384:
         raise ValueError("INVALID_OUTPUT")
     result = Output.model_validate_json(raw)
+    if result.mode != mode:
+        raise ValueError("MODE_MISMATCH")
+    allowed = (
+        TOPICS
+        if mode == "fixture"
+        else (
+            *TOPICS,
+            "Python",
+            "AI",
+            "Travel",
+            "Design",
+            "Photography",
+            "Running",
+            "Train",
+            "पाइथन",
+            "यात्रा",
+        )
+    )
     quotes = {e.id: e.quote for e in result.evidence}
     if len(quotes) != len(result.evidence) or any(
         e.end > len(source) or source[e.start : e.end] != e.quote
@@ -112,14 +130,15 @@ def validate(raw: str, source: str) -> Output:
     ):
         raise ValueError("INVALID_SPAN")
     for claim in result.topics:
-        if claim.label not in TOPICS or any(
-            quotes.get(i) != claim.label for i in claim.evidence_ids
+        if claim.label not in allowed or any(
+            quotes.get(i, "").casefold() != claim.label.casefold()
+            for i in claim.evidence_ids
         ):
             raise ValueError("INVALID_TOPIC")
     for lang in result.languages:
         for key in lang.evidence_ids:
             q = quotes.get(key, "")
-            if q not in TOPICS or lang.code != ("hi" if q[0] > "\u0900" else "en"):
+            if q not in allowed or lang.code != ("hi" if q[0] > "\u0900" else "en"):
                 raise ValueError("INVALID_LANGUAGE")
     for fmt in result.formats:
         if fmt.label != "tutorial" or any(
@@ -149,17 +168,23 @@ async def extract_checked(
         async with asyncio.timeout(10):
             raw = await client.extract(source, repair)
         try:
-            return validate(raw, source)
+            return validate(
+                raw,
+                source,
+                "live" if getattr(client, "live", False) is True else "fixture",
+            )
         except ValueError:
             if repair or not await reserve():
                 break
     raise ValueError("INVALID_OUTPUT")
 
 
-def validate_vector(space: str, values: list[float]) -> None:
+def validate_vector(
+    space: str, values: list[float], expected: str = SPACE, dim: int = DIM
+) -> None:
     if (
-        space != SPACE
-        or len(values) != DIM
+        space != expected
+        or len(values) != dim
         or not any(values)
         or any(
             type(x) not in (int, float) or not math.isfinite(x) or abs(x) > 3e38

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError, api } from "./api";
 
 type Job = {
+	providers?: string[];
+	fallback_count?: number;
 	job_id: string;
 	status: string;
 	error_code?: string;
@@ -138,6 +140,10 @@ export function Jobs() {
 					<p>{job.error_code}</p>
 					<Counts data={job.counters} />
 					<h2>Enrichment</h2>
+					<p>
+						{job.providers?.join(", ")} · Fallbacks{" "}
+						{job.fallback_count ?? "unknown"}
+					</p>
 					{job.enrichment ? (
 						<Counts data={job.enrichment} />
 					) : (

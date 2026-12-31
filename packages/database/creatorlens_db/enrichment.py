@@ -2,6 +2,8 @@ import asyncio
 import json
 import random
 import time
+from hashlib import sha256
+from pathlib import Path
 from typing import Any
 from uuid import UUID
 
@@ -13,17 +15,19 @@ from creatorlens_intelligence import (
     extract_checked,
     validate_vector,
 )
+from creatorlens_intelligence.live import Live
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from .profiles import PIPELINE, refresh
+from . import pipeline as config
+from .profiles import refresh
 
 
 async def schedule(
     db: AsyncSession, job: UUID | None = None, items: list[UUID] | None = None
 ) -> None:
-    args = {"pipeline": PIPELINE, "items": items, "job": job}
+    args = {"pipeline": config.pipeline(), "items": items, "job": job}
     await db.execute(
         text("""INSERT INTO enrichment_work(version_id,policy_key,pipeline,state)
     SELECT version_id,policy_key,:pipeline,CASE WHEN i.analyze THEN 'pending' ELSE 'skipped' END
@@ -41,6 +45,7 @@ async def schedule(
 
 
 async def backfill() -> None:
+    config.configure(Settings())
     engine = create_async_engine(str(Settings().database_url))
     try:
         async with async_sessionmaker(engine).begin() as db:
@@ -74,7 +79,7 @@ async def reserve_work(db: AsyncSession) -> UUID | None:
       error_code=CASE WHEN attempts>=3 OR publications>=8 THEN 'EXHAUSTED' END,
       due=clock_timestamp()+interval '60 seconds',publications=publications+1
     FROM candidate c WHERE w.id=c.id RETURNING w.id,w.state"""),
-            {"pipeline": PIPELINE},
+            {"pipeline": config.pipeline()},
         )
     ).first()
     return UUID(str(row.id)) if row and row.state == "reserved" else None
@@ -90,7 +95,7 @@ async def process_work(sessions: Sessions, key: UUID, client: Provider) -> None:
             text("""UPDATE enrichment_work SET state='running',attempts=attempts+1,
         due=clock_timestamp()+interval '90 seconds' WHERE id=:id AND pipeline=:pipeline AND state='reserved'
         AND due>clock_timestamp() AND attempts<3 RETURNING attempts"""),
-            {"id": key, "pipeline": PIPELINE},
+            {"id": key, "pipeline": config.pipeline()},
         )
     if not attempt:
         return
@@ -135,6 +140,23 @@ async def process_work(sessions: Sessions, key: UUID, client: Provider) -> None:
     try:
         async with sessions.begin() as db:
             source = await current(db)
+        if config.settings:
+            from .ingest import Article, digest
+
+            def approved() -> str:
+                raw = Path("fixtures/demo/manifest.json").read_bytes()
+                from .ingest import Manifest
+
+                manifest = Manifest.model_validate_json(raw)
+                if not any(
+                    digest(Article.model_validate(a)) == source["content_hash"]
+                    and a["text"].strip() == source["text_content"]
+                    for a in manifest.content
+                ):
+                    raise PermissionError
+                return sha256(raw).hexdigest()
+
+            client = Live(config.settings, guard, await asyncio.to_thread(approved))
         output = await extract_checked(client, source["text_content"], guard, repair)
         vector = None
         if source["publish"]:
@@ -158,9 +180,17 @@ async def process_work(sessions: Sessions, key: UUID, client: Provider) -> None:
                 {**args, "latency": int((time.monotonic() - start) * 1000)},
             ):
                 raise Obsolete
+            if isinstance(client, Live):
+                source["provider"] = client.used
+                source["model"] = (
+                    client.s.groq_model
+                    if client.used == "groq"
+                    else client.s.gemini_model
+                )
+                source["fallback"] = client.used != client.s.extractor
             await persist(db, key, source, output, vector)
         return
-    except Obsolete:
+    except (Obsolete, PermissionError):
         state, code = "skipped", "STALE_OR_DENIED"
     except (ValueError, TypeError, TimeoutError, OSError, SQLAlchemyError):
         state, code = ("pending" if attempt < 3 else "failed"), "ENRICHMENT_FAILED"
@@ -186,15 +216,22 @@ async def persist(
     output: Output,
     vector: tuple[str, list[float]] | None,
 ) -> None:
-    args = {**source, "work": key, "model": MODEL, "data": output.model_dump_json()}
+    args = {
+        **source,
+        "work": key,
+        "model": source.get("model", MODEL),
+        "provider": source.get("provider", "fixture"),
+        "fallback": source.get("fallback", False),
+        "data": output.model_dump_json(),
+    }
     await db.execute(
-        text("""INSERT INTO content_insights(work_id,content_version_id,extractor_model,schema_version,attributes,source_uri)
-    VALUES(:work,:version_id,:model,'1',CAST(:data AS jsonb),:source_uri)"""),
+        text("""INSERT INTO content_insights(work_id,content_version_id,extractor_model,schema_version,attributes,source_uri,provider,fallback)
+    VALUES(:work,:version_id,:model,'1',CAST(:data AS jsonb),:source_uri,:provider,:fallback)"""),
         args,
     )
     if vector is not None:
         space, values = vector
-        validate_vector(space, values)
+        validate_vector(space, values, *config.embedding())
         await db.execute(
             text("""INSERT INTO content_embeddings(work_id,content_version_id,embedding_model,input_hash,embedding)
         VALUES(:work,:version_id,:space,:content_hash,CAST(:vector AS vector))"""),

@@ -7,10 +7,12 @@ from creatorlens_core.config import Settings
 from creatorlens_db.enrichment import process_work, reserve_work
 from creatorlens_db.ingest import load_demo
 from creatorlens_db.jobs import process, reserve
+from creatorlens_db.pipeline import configure
 from creatorlens_intelligence import provider
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 settings = Settings()
+configure(settings)
 app = Celery("creatorlens", broker=str(settings.redis_url))
 app.conf.update(
     task_default_queue="creatorlens",
@@ -46,9 +48,7 @@ app.task(name="creatorlens.ingest")(execute)
 async def enrich(key: UUID) -> None:
     engine = create_async_engine(str(settings.database_url), hide_parameters=True)
     try:
-        await process_work(
-            async_sessionmaker(engine), key, provider(settings.model_mode)
-        )
+        await process_work(async_sessionmaker(engine), key, provider("fixture"))
     finally:
         await engine.dispose()
 

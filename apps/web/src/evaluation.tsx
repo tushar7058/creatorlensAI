@@ -36,7 +36,7 @@ export function Evaluation() {
 	}, []);
 	return (
 		<>
-			<small>RETRIEVAL LAB</small>
+			<small>FIXTURE RETRIEVAL LAB</small>
 			<h1>Evaluation</h1>
 			{!data ? (
 				<p role="status">{message}</p>

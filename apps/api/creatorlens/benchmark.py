@@ -148,6 +148,8 @@ def request(case: Case, key: str, port: int) -> tuple[float, float]:
 
 async def run(port: int) -> Report:
     settings = Settings()
+    if settings.model_mode != "fixture":
+        raise ValueError("Fixture benchmark only")
     if not settings.admin_api_key:
         raise ValueError("Configure local operator key")
     key = settings.admin_api_key.get_secret_value()

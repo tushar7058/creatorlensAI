@@ -13,6 +13,9 @@ const result = {
 	],
 };
 test.beforeEach(async ({ page }) => {
+	await page.route("**/session/options", (r) =>
+		r.fulfill({ json: { production: false } }),
+	);
 	await page.route("**/api/v1/session", (r) =>
 		r.fulfill({ json: { role: "operator" } }),
 	);
@@ -114,4 +117,27 @@ test("no benchmark versus report corruption", async ({ page }) => {
 	await expect(page.getByText("Not evaluated")).toBeVisible();
 	await page.reload();
 	await expect(page.getByText("Report unavailable")).toBeVisible();
+});
+test("production verification and password login", async ({ page }) => {
+	await page.route("**/session/options", (r) =>
+		r.fulfill({ json: { production: true } }),
+	);
+	await page.route("**/api/v1/session", (r) =>
+		r.fulfill({ status: 401, json: {} }),
+	);
+	await page.route("**/auth/complete", (r) => {
+		expect(r.request().postDataJSON().token).toBe("sample");
+		return r.fulfill({ json: { ok: true } });
+	});
+	await page.route("**/auth/password", (r) =>
+		r.fulfill({ json: { role: "admin" } }),
+	);
+	await page.goto("/#token=sample");
+	await page.getByLabel("Password").fill("a long test password");
+	await expect(page).toHaveURL(/\/$/);
+	await page.getByText("Set password").last().click();
+	await page.getByLabel("Email").fill("a@example.com");
+	await page.getByLabel("Password").fill("a long test password");
+	await page.getByRole("button", { name: "Sign in", exact: true }).click();
+	await expect(page.getByText("Account", { exact: true })).toBeVisible();
 });

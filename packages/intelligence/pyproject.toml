@@ -10,4 +10,7 @@ module-name = "creatorlens_intelligence"
 name = "creatorlens-intelligence"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["pydantic>=2.10"]
+dependencies = ["httpx>=0.28","creatorlens-core","pydantic>=2.10"]
+
+[tool.uv.sources]
+creatorlens-core = {workspace=true}

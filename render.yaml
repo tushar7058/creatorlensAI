@@ -1,0 +1,97 @@
+databases:
+  - name: lens-db
+    plan: basic-1gb
+    ipAllowList: []
+services:
+  - type: keyvalue
+    name: lens-cache
+    plan: starter
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+  - type: web
+    name: lens-web
+    runtime: python
+    plan: starter
+    autoDeployTrigger: "off"
+    buildCommand: uv sync --locked --all-packages && npm --prefix apps/web ci && npm --prefix apps/web run build
+    startCommand: uv run --no-sync uvicorn creatorlens.api.main:app --host 0.0.0.0 --port $PORT --no-access-log --no-proxy-headers
+    preDeployCommand: uv run --no-sync alembic upgrade head
+    healthCheckPath: /api/v1/health/ready
+    disk:
+      name: reports
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SERVICE_ROLE
+        value: web
+      - key: MODEL_MODE
+        value: fixture
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lens-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: lens-cache
+          type: keyvalue
+          property: connectionString
+      - key: REPORT_DIR
+        value: /var/data/reports
+      - key: PUBLIC_ORIGIN
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: MAIL_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+  - type: worker
+    name: lens-worker
+    runtime: python
+    plan: starter
+    autoDeployTrigger: "off"
+    buildCommand: uv sync --locked --all-packages
+    startCommand: uv run --no-sync python -m creatorlens_intelligence.live && uv run --no-sync celery -A creatorlens_worker.app worker --concurrency=1 --loglevel=WARNING
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SERVICE_ROLE
+        value: worker
+      - key: MODEL_MODE
+        value: fixture
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lens-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: lens-cache
+          type: keyvalue
+          property: connectionString
+  - type: worker
+    name: lens-dispatcher
+    runtime: python
+    plan: starter
+    autoDeployTrigger: "off"
+    buildCommand: uv sync --locked --all-packages
+    startCommand: uv run --no-sync python -m creatorlens_worker.app
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SERVICE_ROLE
+        value: dispatcher
+      - key: MODEL_MODE
+        value: fixture
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lens-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: lens-cache
+          type: keyvalue
+          property: connectionString

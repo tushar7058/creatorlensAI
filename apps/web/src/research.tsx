@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError, api } from "./api";
 
 type Evidence = {
+	provider?: string;
+	model?: string;
+	fallback?: boolean;
 	evidence_id: string;
 	excerpt: string;
 	source_uri: string;
@@ -25,15 +28,19 @@ function Quote({ item }: { item: Evidence }) {
 		<blockquote>
 			<q>{item.excerpt}</q>
 			<footer>
+				{item.provider} {item.model} {item.fallback ? "(fallback)" : ""}
+				<br />
 				{item.source_uri} · Observed {item.observed_at.slice(0, 10)} UTC
 			</footer>
 		</blockquote>
 	);
 }
 export function Research({
+	live,
 	path,
 	navigate,
 }: {
+	live: boolean;
 	path: string;
 	navigate: (path: string) => void;
 }) {
@@ -130,6 +137,9 @@ export function Research({
 						onSubmit={(e) => {
 							e.preventDefault();
 							submit({
+								allow_google_embedding: new FormData(e.currentTarget).has(
+									"consent",
+								),
 								query,
 								filters: {
 									languages_any: language ? [language] : undefined,
@@ -178,6 +188,12 @@ export function Research({
 								<option value="article">Article</option>
 							</select>
 						</label>
+						{live && (
+							<label>
+								<input type="checkbox" name="consent" />
+								Send this brief to Google for embedding
+							</label>
+						)}
 						<button type="submit">Search</button>
 					</form>
 				</>

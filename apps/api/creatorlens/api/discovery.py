@@ -4,10 +4,12 @@ from time import monotonic
 from typing import Literal
 from uuid import UUID, uuid4
 
+from creatorlens_db import pipeline
 from creatorlens_db.retrieval import Brief, Detail, Filters, SearchResponse
 from creatorlens_db.retrieval.queries import Vector, candidates, evidence
 from creatorlens_db.retrieval.ranking import detail, fuse, rank, tokens
 from creatorlens_intelligence import provider, validate_vector
+from creatorlens_intelligence.live import google_vector
 from fastapi import APIRouter, Request
 
 from .ingestions import DiscoveryRoute
@@ -33,11 +35,20 @@ async def search(request: Request, body: Brief) -> SearchResponse:
     vector = None
     if terms:
         try:
-            vector = await embed(body.query)
+            if pipeline.settings:
+                async with asyncio.timeout(3):
+                    vector = await google_vector(
+                        pipeline.settings, body.query, True, body.allow_google_embedding
+                    )
+                notices.append("Google embedding: " + pipeline.embedding()[0])
+            else:
+                vector = await embed(body.query)
         except (ValueError, TypeError, TimeoutError, OSError):
             if request.app.state.require_vectors:
                 raise Problem(503, "VECTOR_UNAVAILABLE") from None
-            notices.append("Lexical-only retrieval. Query embedding unavailable.")
+            notices.append(
+                "Lexical-only retrieval. Query embedding unavailable or not authorized."
+            )
     rows = []
     scores: dict[UUID, float] = {}
     if terms:
@@ -66,6 +77,7 @@ async def search(request: Request, body: Brief) -> SearchResponse:
         elapsed,
     )
     return SearchResponse(
+        provider_mode="live" if pipeline.settings else "fixture",
         request_id=request_id,
         retrieval_mode=mode,
         results=results,

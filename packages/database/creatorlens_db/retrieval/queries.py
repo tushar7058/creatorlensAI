@@ -4,11 +4,11 @@ import json
 from typing import Any
 from uuid import UUID
 
-from creatorlens_intelligence import DIM, MODEL, SPACE, validate_vector
+from creatorlens_intelligence import validate_vector
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..profiles import PIPELINE
+from .. import pipeline as config
 from . import Filters
 
 Vector = tuple[str, list[float]]
@@ -22,7 +22,7 @@ JOIN content_insights s ON s.work_id=w.id AND s.content_version_id=i.version_id
 """
 WHERE = """
 WHERE i.publish AND w.state='succeeded' AND w.pipeline=:pipeline
-AND s.extractor_model=:model AND s.schema_version='1' AND s.attributes->>'mode'='fixture'
+AND s.extractor_model=ANY(CAST(:model AS text[])) AND s.schema_version='1' AND s.attributes->>'mode'=:mode
 AND (CAST(:types AS text[]) IS NULL OR a.content_type=ANY(CAST(:types AS text[])))
 AND (CAST(:langs AS text[]) IS NULL OR EXISTS (
  SELECT FROM jsonb_array_elements(s.attributes->'languages') l WHERE l->>'code'=ANY(CAST(:langs AS text[]))))
@@ -38,8 +38,9 @@ AND e.embedding_model=:space AND e.input_hash=i.content_hash AND vector_dims(e.e
 
 def bindings(filters: Filters) -> dict[str, Any]:
     return {
-        "pipeline": PIPELINE,
-        "model": MODEL,
+        "pipeline": config.pipeline(),
+        "model": config.models(),
+        "mode": "live" if config.settings else "fixture",
         "types": filters.content_types,
         "langs": filters.languages_any,
         "topics": filters.topics_any,
@@ -59,8 +60,12 @@ async def candidates(
             + f" AND {DOCUMENT} @@ q ORDER BY ts_rank_cd({DOCUMENT},q) DESC"
         )
     else:
-        validate_vector(*vector)
-        args.update(space=SPACE, dim=DIM, vector=json.dumps(vector[1]))
+        validate_vector(*vector, *config.embedding())
+        args.update(
+            space=config.embedding()[0],
+            dim=config.embedding()[1],
+            vector=json.dumps(vector[1]),
+        )
         sql = (
             BASE + VECTOR + WHERE + " ORDER BY e.embedding <=> CAST(:vector AS vector)"
         )
@@ -86,7 +91,7 @@ async def evidence(
     )
     sql = (
         """SELECT w.id AS work,i.item,i.version_id,i.source_uri,i.creator_id,c.display_name,
-    v.text_content,v.observed_at,s.attributes """
+    v.text_content,v.observed_at,s.attributes,s.provider,s.extractor_model,s.fallback """
         + BASE
         + WHERE
         + restriction

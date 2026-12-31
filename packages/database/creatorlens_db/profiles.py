@@ -8,18 +8,25 @@ from creatorlens_intelligence import MODEL, SPACE, Output
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from . import pipeline as config
+
 PIPELINE = f"fixture/1/{MODEL}/{SPACE}"
-ELIGIBLE = """SELECT w.id,i.version_id,i.source_uri,s.attributes FROM enrichment_inputs i
+ELIGIBLE = """SELECT w.id,i.version_id,i.source_uri,s.attributes,s.provider,s.extractor_model,s.fallback FROM enrichment_inputs i
 JOIN enrichment_work w USING(version_id,policy_key)
 JOIN content_insights s ON s.work_id=w.id
 JOIN content_embeddings e ON e.work_id=w.id
 WHERE i.creator_id=:creator AND i.publish AND w.state='succeeded'
 AND w.pipeline=:pipeline AND e.embedding_model=:space AND e.input_hash=i.content_hash
-AND s.extractor_model=:model AND s.schema_version='1' ORDER BY i.item"""
+AND s.extractor_model=ANY(CAST(:model AS text[])) AND s.schema_version='1' ORDER BY i.item"""
 
 
 def params(creator: UUID) -> dict[str, Any]:
-    return {"creator": creator, "pipeline": PIPELINE, "model": MODEL, "space": SPACE}
+    return {
+        "creator": creator,
+        "pipeline": config.pipeline(),
+        "model": config.models(),
+        "space": config.embedding()[0],
+    }
 
 
 async def current_profile(db: AsyncSession, creator: UUID) -> dict[str, Any] | None:
@@ -54,10 +61,13 @@ async def refresh(db: AsyncSession, creator: UUID) -> None:
                 "version_id": str(row.version_id),
                 "source_uri": row.source_uri,
                 "claims": row.attributes,
+                "provider": row.provider,
+                "model": row.extractor_model,
+                "fallback": row.fallback,
             }
         )
     summary = {
-        "mode": "fixture",
+        "mode": "live" if config.settings else "fixture",
         "citations": citations,
         "unknowns": [k for k, v in labels.items() if not v],
         **{k: sorted(v) for k, v in labels.items()},

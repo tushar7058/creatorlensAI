@@ -83,3 +83,23 @@ requires dedicated identity, TLS, gateway quotas and a separate deployment revie
 For rollback, stop the dashboard API and dev proxy, invalidate only issued demo
 sessions (or keep access disabled until their 30-minute TTL expires), and restore
 the previous API and matching assets. Keep existing migrations, volumes and reports.
+
+## Phase 5 on Render
+
+Review render.yaml before creating resources. The example uses paid plans, manual releases, a single web instance with a disk and two background processes. Confirm Python 3.12, uv and Node tooling in the build environment. Use private connections in one region. Keep external database and Key Value access disabled. Use noeviction and reserve capacity for jobs and sessions. Restrict database privileges to the application schema and use a separate owner for migrations where available. Confirm pgvector is available before migration. Use an isolated staging database first.
+
+Set PUBLIC_ORIGIN to the exact HTTPS URL without a trailing slash. Register that origin plus /api/v1/auth/google/callback as the Google redirect URI. Supply GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, MAIL_FROM (verified sender) and MAIL_API_KEY (Resend) on web only. Disable link tracking and redact callback queries in ingress logs. Never set ADMIN_API_KEY. Forward the original Host. Forwarded headers are ignored by default. Login limits then share a bucket for clients behind the same proxy. Only enable proxy headers after verifying trusted ingress IPs and header replacement.
+
+1. Back up Postgres and reports. Pause submissions and drain workers. Deploy web first. Its pre-deploy command runs Alembic once. Verify revision 005, vector extension and /api/v1/health/ready before starting matching worker and dispatcher. Keep public access restricted during the switch.
+2. Register and verify the intended owner. Confirm their identity independently. In a trusted database shell run the following transaction with the actual address and verify one row before committing.
+
+```sql
+BEGIN;
+UPDATE accounts SET role='admin', epoch=epoch+1
+WHERE email='owner@example.invalid' AND verified_at IS NOT NULL AND NOT disabled
+RETURNING id, role;
+-- COMMIT after checking the returned row, otherwise ROLLBACK.
+```
+
+3. Sign in again. Verify viewer restrictions, recovery, session revocation and Google linking. Submit a synthetic job, restart dispatcher and worker, and verify lease recovery without duplicate evidence. Test a disk restart. Publish only a validated offline fixture aggregate by atomic rename to /var/data/reports/latest.json on the web disk. Missing reports show as unevaluated. The disk limits scaling and can cause release downtime.
+4. To roll back, pause producers and consumers, restore matching prior production binaries, assets and pipeline settings together and retain the additive schema. Check readiness against the expected revision. Never expose a local-mode release publicly. If incompatible, keep traffic closed and restore a tested snapshot into a separate database, reconciling jobs and revocations before switching. Never downgrade over live data.

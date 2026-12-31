@@ -5,6 +5,7 @@ from uuid import UUID
 
 from creatorlens_intelligence import Output, validate
 
+from .. import pipeline as config
 from . import Citation, Detail, Match, canonical
 
 STOP = {
@@ -56,13 +57,20 @@ Row = dict[str, Any]
 
 def checked(row: Row, terms: list[str] | None) -> tuple[Citation, Output] | None:
     try:
-        output = validate(json.dumps(row["attributes"]), row["text_content"])
+        output = validate(
+            json.dumps(row["attributes"]),
+            row["text_content"],
+            "live" if config.settings else "fixture",
+        )
     except ValueError:
         return None
     for span in output.evidence:
         if terms is not None and not set(terms).intersection(tokens(span.quote)):
             continue
         return Citation(
+            provider=row.get("provider", "fixture"),
+            model=row.get("extractor_model", ""),
+            fallback=row.get("fallback", False),
             evidence_id=f"{row['version_id']}:{span.id}",
             content_id=row["item"],
             version_id=row["version_id"],
@@ -131,6 +139,7 @@ def detail(rows: list[Row], request_id: UUID) -> Detail | None:
         "formats": sorted(formats),
     }
     return Detail(
+        provider_mode="live" if config.settings else "fixture",
         request_id=request_id,
         creator_id=rows[0]["creator_id"],
         display_name=rows[0]["display_name"],

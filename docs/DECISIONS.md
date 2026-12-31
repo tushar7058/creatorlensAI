@@ -92,3 +92,7 @@ hash collisions and the shared token requirement limit interpretation. In the
 recorded run all modes tied, and one of four no-match briefs returned a match.
 An automated formatting pass removed a retry effect dependency during development.
 The explicit retry callback and Chrome regression test now cover that failure.
+
+## Phase 5 — live processing and Render
+
+Use explicit destination grants and separate query consent. Version pipeline work by model settings and grants so a newly authorized backfill can run after a denial. Keep Google vectors in dimension-checked spaces alongside historical fixtures. Use Google OIDC or verified passwords with Resend delivery, PostgreSQL account epochs and Redis sessions. Role changes require fresh sign-in. Run one Render web instance with a persistent reports disk and independent worker and dispatcher processes. Live provider, identity, mail and hosted smoke checks remain release gates.

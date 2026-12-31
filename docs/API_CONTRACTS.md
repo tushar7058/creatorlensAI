@@ -126,3 +126,21 @@ and read GET /api/v1/admin/evaluations/latest. Existing X-API-Key clients retain
 their contract. A missing report returns 404 NOT_EVALUATED, invalid data returns
 503 REPORT_UNAVAILABLE. Successful reports contain aggregate fixture measurements,
 timings, sample counts and provenance. No browser route accepts a report path.
+
+## Production authentication and live discovery
+
+All paths below are under /api/v1. Use the configured HTTPS host and same-origin cookies. POST requests require matching Origin, X-Dashboard set to 1 and JSON. Auth POST bodies must provide Content-Length up to 4096 bytes. Redis limits authentication attempts to 20 per minute per observed client address. Discovery uses DISCOVERY_LIMIT per account per minute. Errors include a request ID. Rate limits return 429 and dependency outages return 503.
+
+| Method and path | Request and result |
+| --- | --- |
+| GET session/options | Returns production boolean |
+| POST auth/request/verify or auth/request/reset | Send email field. Returns generic 202. Mail contains a single-use 15-minute token in a URL fragment |
+| POST auth/complete | Send token and password of 12–256 characters. Sign in again after reset |
+| POST auth/password | Send email and password. Rotates the 30-minute secure HttpOnly session |
+| POST auth/google/start | Returns url. Use ?link=true while authenticated to initiate explicit linking |
+| GET auth/google/callback | Validates code and state. A matching unlinked address returns 409 LINK_REQUIRED |
+| POST auth/google/confirm | Send {} from the initiating account to confirm a pending link |
+| GET session or POST session/logout | Read role and AI mode or revoke the current cookie |
+| POST auth/role | Admin sends email, role and disabled for another account. Revokes prior sessions |
+
+Verified accounts start as viewers with discovery access. Operators can also manage ingestion and read fixture evaluation. Administrators can change access. Production rejects local codes and demo keys. POST discovery/search accepts optional boolean allow_google_embedding, default false. Live requests without authorization use lexical retrieval with a notice or return 503 when vectors are mandatory. Fixture reports remain synthetic regardless of current AI mode.

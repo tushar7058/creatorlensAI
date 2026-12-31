@@ -122,7 +122,7 @@ class Report(Record):
         return self
 
 
-LATEST = Path(".local/reports/latest.json")
+LATEST = Path(os.getenv("REPORT_DIR", ".local/reports")) / "latest.json"
 
 
 def verify(before: str, after: str, branches: bool, permitted: bool) -> None:

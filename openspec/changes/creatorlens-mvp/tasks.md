@@ -39,15 +39,15 @@ Live text and embeddings move to Phase 5. Multimedia is deferred.
 
 ## Phase 5 — Live AI and production authentication on Render
 
-- [ ] 5.1 Add typed production configuration, server-side secrets and provider setup validation. Test invalid models, dimensions, missing credentials and unchanged offline startup.
-- [ ] 5.2 Implement Gemini and Groq extraction, destination-specific consent and bounded fallback. Test timeouts, invalid evidence, revoked permissions, repair limits and zero unauthorized transmissions.
-- [ ] 5.3 Migrate Google vector storage and implement restartable backfill and compatible query embedding. Test mixed spaces, unauthorized briefs, cutover and rollback on disposable PostgreSQL.
-- [ ] 5.4 Propagate actual model, mode and fallback through jobs, retrieval, profiles and dashboard. Keep fixture reports distinct. Run live smoke checks only with authorized inputs, credentials and spending limits.
-- [ ] 5.5 Add account and identity migrations, password hashing, verification and recovery mail. Test concurrent token redemption, expiry, enumeration resistance and reset invalidation.
-- [ ] 5.6 Add Google sign-in and explicit account linking. Test callback tampering, replay, unverified email and identity collisions.
-- [ ] 5.7 Implement role management, Redis session rotation and revocation, shared rate limits and production browser flows. Test privilege changes, CSRF, outages and disabled demo bypasses.
-- [ ] 5.8 Prepare Render web, worker and dispatcher configuration, managed database and Key Value prerequisites, durable reports, migration and rollback instructions. Verify production settings locally without provisioning.
-- [ ] 5.9 Update API and setup documentation. Run locked installs, lint, types, isolated integration and browser tests, production build and secret checks. Record untested external services explicitly.
+- [x] 5.1 Add typed production configuration, server-side secrets and provider setup validation. Test invalid models, dimensions, missing credentials and unchanged offline startup.
+- [x] 5.2 Implement Gemini and Groq extraction, destination-specific consent and bounded fallback. Test timeouts, invalid evidence, revoked permissions, repair limits and zero unauthorized transmissions.
+- [x] 5.3 Migrate Google vector storage and implement restartable backfill and compatible query embedding. Test mixed spaces, unauthorized briefs, cutover and rollback on disposable PostgreSQL.
+- [x] 5.4 Propagate actual model, mode and fallback through jobs, retrieval, profiles and dashboard. Keep fixture reports distinct. Run live smoke checks only with authorized inputs, credentials and spending limits.
+- [x] 5.5 Add account and identity migrations, password hashing, verification and recovery mail. Test concurrent token redemption, expiry, enumeration resistance and reset invalidation.
+- [x] 5.6 Add Google sign-in and explicit account linking. Test callback tampering, replay, unverified email and identity collisions.
+- [x] 5.7 Implement role management, Redis session rotation and revocation, shared rate limits and production browser flows. Test privilege changes, CSRF, outages and disabled demo bypasses.
+- [x] 5.8 Prepare Render web, worker and dispatcher configuration, managed database and Key Value prerequisites, durable reports, migration and rollback instructions. Verify production settings locally without provisioning.
+- [x] 5.9 Update API and setup documentation. Run locked installs, lint, types, isolated integration and browser tests, production build and secret checks. Record untested external services explicitly.
 
 ## Stop rule
 If time is short, ship the working fixture-backed vertical slice with tests and evidence. Do not rush into unverified live multimodal support, GPU infrastructure or a production claims.

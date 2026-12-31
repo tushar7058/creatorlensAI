@@ -45,7 +45,7 @@ def install(api: FastAPI) -> None:
 async def authenticate(request: Request, viewer: bool = False) -> None:
     if "x-api-key" not in request.headers:
         access = await session(request)
-        if not viewer and access.role != "operator":
+        if not viewer and access.role not in ("operator", "admin"):
             raise Problem(403, "FORBIDDEN")
         return
     secret = request.app.state.admin
@@ -80,13 +80,22 @@ class ProtectedRoute(APIRoute):
 
                 request = Request(request.scope, receive)
             if isinstance(self, DiscoveryRoute):
-                now = time.monotonic()
-                calls = request.app.state.calls
-                while calls and calls[0] <= now - 60:
-                    calls.popleft()
-                if len(calls) >= request.app.state.discovery_limit:
-                    raise Problem(429, "RATE_LIMITED")
-                calls.append(now)
+                if hasattr(request.state, "account"):
+                    count = await request.app.state.cache.eval(
+                        "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],60) end; return n",
+                        1,
+                        "lens:discovery:" + str(request.state.account),
+                    )
+                    if count > request.app.state.discovery_limit:
+                        raise Problem(429, "RATE_LIMITED")
+                else:
+                    now = time.monotonic()
+                    calls = request.app.state.calls
+                    while calls and calls[0] <= now - 60:
+                        calls.popleft()
+                    if len(calls) >= request.app.state.discovery_limit:
+                        raise Problem(429, "RATE_LIMITED")
+                    calls.append(now)
                 async with asyncio.timeout(5):
                     result = await handler(request)
                 result.headers["Cache-Control"] = "no-store"
@@ -113,7 +122,7 @@ class Submission(BaseModel):
 
 
 class Enrichment(BaseModel):
-    mode: Literal["fixture"] = "fixture"
+    mode: Literal["fixture", "live"] = "fixture"
     pending: int
     failed: int
     skipped: int
@@ -121,6 +130,8 @@ class Enrichment(BaseModel):
 
 
 class Status(BaseModel):
+    providers: list[str] = []
+    fallback_count: int = 0
     enrichment: Enrichment | None = None
     job_id: UUID
     status: Literal[
@@ -139,8 +150,10 @@ async def lookup(request: Request, job_id: UUID) -> Status:
                 await db.execute(
                     text(
                         """SELECT j.status,j.counters,j.error_code,
+                        ARRAY(SELECT DISTINCT s.provider||'/'||s.extractor_model FROM enrichment_links l JOIN content_insights s ON s.work_id=l.work_id WHERE l.job_id=j.id) providers,
+                        (SELECT count(*) FROM enrichment_links l JOIN content_insights s ON s.work_id=l.work_id WHERE l.job_id=j.id AND s.fallback) fallback_count,
                         (SELECT jsonb_build_object(
-                         'pending',count(*) FILTER(WHERE w.state IN ('pending','reserved','running')),
+                         'mode',split_part(min(w.pipeline),'/',1),'pending',count(*) FILTER(WHERE w.state IN ('pending','reserved','running')),
                          'failed',count(*) FILTER(WHERE w.state='failed'),
                          'skipped',count(*) FILTER(WHERE w.state='skipped'),
                          'succeeded',count(*) FILTER(WHERE w.state='succeeded'))
